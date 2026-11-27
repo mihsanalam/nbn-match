@@ -14,6 +14,7 @@ type HeaderLabels = {
   openMenu: string;
   closeMenu: string;
   register: string;
+  requestPrivateDetails: string;
   brand: string;
 };
 
@@ -25,6 +26,7 @@ const headerLabels: Record<Language, HeaderLabels> = {
     openMenu: 'মেনু খুলুন',
     closeMenu: 'মেনু বন্ধ করুন',
     register: 'রেজিস্ট্রেশন করুন',
+    requestPrivateDetails: 'ব্যক্তিগত তথ্যের অনুরোধ',
     brand: 'NBN Match Making Event',
   },
   en: {
@@ -34,6 +36,7 @@ const headerLabels: Record<Language, HeaderLabels> = {
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     register: 'Register now',
+    requestPrivateDetails: 'Request private details',
     brand: 'NBN Match Making Event',
   },
 };
@@ -81,6 +84,7 @@ export function SiteHeader() {
       <Link to="/" aria-label={`${text.brand} — ${text.nav[0]}`} data-testid="link-home"><img src="/images/nbn-logo.jpeg" alt="NBN Match Making Event" draggable={false} style={{ width: 72, height: 65, objectFit: 'contain', mixBlendMode: 'multiply' }} /></Link>
       <nav className="desktop-nav" aria-label={text.mainNavigation} style={{ display: 'flex', gap: 22, alignItems: 'center' }}>
         {text.nav.map((label, index) => <a className="nav-link" key={sectionLinks[index]} href={sectionLinks[index]} data-testid={`link-nav-${sectionLinks[index].slice(1)}`} onClick={handleSectionClick(sectionLinks[index])}>{label}</a>)}
+        <Link className="nav-link" to="/request-private-details" data-testid="link-request-private-details-nav">{text.requestPrivateDetails}</Link>
         <LanguageToggle />
         <Link className="button-primary" to="/register" data-testid="link-register-nav">{text.register} <ArrowRight size={16} /></Link>
       </nav>
@@ -93,6 +97,7 @@ export function SiteHeader() {
     </div>
     {open && <nav className="mobile-nav" aria-label={text.mobileNavigation}>
       {text.nav.map((label, index) => <a className="nav-link" key={sectionLinks[index]} href={sectionLinks[index]} onClick={(event) => { setOpen(false); handleSectionClick(sectionLinks[index])(event); }}>{label}</a>)}
+      <Link className="nav-link" to="/request-private-details" onClick={() => setOpen(false)}>{text.requestPrivateDetails}</Link>
       <Link className="button-primary" to="/register" onClick={() => setOpen(false)}>{text.register} <ArrowRight size={16} /></Link>
     </nav>}
   </header>;
