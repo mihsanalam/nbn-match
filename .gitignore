@@ -8,3 +8,4 @@ dist/
 .env.production
 .env.test
 .DS_Store
+work.md
