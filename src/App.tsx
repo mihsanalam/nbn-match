@@ -3,6 +3,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
 import HomePage from '@/pages/home';
 import RegisterPage from '@/pages/register';
+import AddMemberDetailsPage from '@/pages/add-member-details';
 import { LanguageProvider } from '@/lib/language';
 import {
   BrowserRouter,
@@ -39,6 +40,7 @@ function Router() {
         <Routes>
           <Route path='/' element={<HomePage />} />
           <Route path='/register' element={<RegisterPage />} />
+          <Route path='/add-member-details' element={<AddMemberDetailsPage />} />
           <Route path='/v/:token' element={<CandidatePage />} />
           <Route path='/v' element={<CandidatePage />} />
           {/* Admin path is a layout route: AdminPage hosts the auth guard and
