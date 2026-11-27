@@ -247,6 +247,7 @@ function RegistrationForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const section = registrationSections[step];
   const memberMode = values.registeringFor === 'family';
+  const isBank = paymentMethod === 'dbbl';
 
   const update = (name: string, value: string) => {
     setValues(old => ({ ...old, [name]: value }));
@@ -363,7 +364,7 @@ function RegistrationForm() {
     }
 
     const paymentErrors: Record<string, string> = {};
-    if (paymentMethod !== 'bkash' && paymentMethod !== 'nagad' && paymentMethod !== 'rocket' && paymentMethod !== 'khalti') paymentErrors.paymentMethod = text.paymentMethodError;
+    if (paymentMethod !== 'bkash' && paymentMethod !== 'nagad' && paymentMethod !== 'dbbl') paymentErrors.paymentMethod = text.paymentMethodError;
     if (!transactionId.trim()) paymentErrors.transactionId = text.transactionIdError;
     if (!senderNumber.trim()) paymentErrors.senderNumber = text.senderNumberError;
     if (!consent) paymentErrors.consent = text.consentError;
@@ -689,31 +690,94 @@ function RegistrationForm() {
               </div>
 
               <h3 style={{ color: '#55263b', marginTop: 24, marginBottom: 12 }}>{text.paymentDetails}</h3>
+              <div style={{ marginBottom: 8, fontSize: '0.85rem', color: '#75616a' }}>{text.paymentViaLabel}</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 16 }}>
+                <div
+                  role="radio"
+                  aria-checked={paymentMethod === 'bkash'}
+                  onClick={() => {
+                    setPaymentMethod('bkash');
+                    setErrors(old => (old.paymentMethod ? { ...old, paymentMethod: '' } : old));
+                  }}
+                  style={{
+                    border: '2px solid ' + (paymentMethod === 'bkash' ? '#a82450' : '#ddcbd1'),
+                    background: paymentMethod === 'bkash' ? '#fffaf7' : '#fffdfa',
+                    borderRadius: 12,
+                    padding: 14,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: '#5d3c49', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{text.bkashCardLabel}</div>
+                  <div style={{ fontSize: '1.1rem', color: '#452b36', fontWeight: 700, fontFamily: 'monospace' }}>{text.bkashNumber}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#84747b' }}>{text.useSendMoney}</div>
+                {paymentMethod === 'bkash' && (
+                  <div style={{ width: 16, height: 16, borderRadius: '50%', border: '2px solid #a82450', background: '#a82450', display: 'flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', marginLeft: 'auto' }}>
+                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff' }} />
+                  </div>
+                )}
+                </div>
+                <div
+                  role="radio"
+                  aria-checked={paymentMethod === 'nagad'}
+                  onClick={() => {
+                    setPaymentMethod('nagad');
+                    setErrors(old => (old.paymentMethod ? { ...old, paymentMethod: '' } : old));
+                  }}
+                  style={{
+                    border: '2px solid ' + (paymentMethod === 'nagad' ? '#a82450' : '#ddcbd1'),
+                    background: paymentMethod === 'nagad' ? '#fffaf7' : '#fffdfa',
+                    borderRadius: 12,
+                    padding: 14,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: '#5d3c49', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{text.nagadCardLabel}</div>
+                  <div style={{ fontSize: '1.1rem', color: '#452b36', fontWeight: 700, fontFamily: 'monospace' }}>{text.nagadNumber}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#84747b' }}>{text.useSendMoney}</div>
+                {paymentMethod === 'nagad' && (
+                  <div style={{ width: 16, height: 16, borderRadius: '50%', border: '2px solid #a82450', background: '#a82450', display: 'flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', marginLeft: 'auto' }}>
+                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff' }} />
+                  </div>
+                )}
+                </div>
+                <div
+                  role="radio"
+                  aria-checked={paymentMethod === 'dbbl'}
+                  onClick={() => {
+                    setPaymentMethod('dbbl');
+                    setErrors(old => (old.paymentMethod ? { ...old, paymentMethod: '' } : old));
+                  }}
+                  style={{
+                    border: '2px solid ' + (paymentMethod === 'dbbl' ? '#a82450' : '#ddcbd1'),
+                    background: paymentMethod === 'dbbl' ? '#fffaf7' : '#fffdfa',
+                    borderRadius: 12,
+                    padding: 14,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: '#5d3c49', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{text.dbblCardLabel}</div>
+                  <div style={{ fontSize: '1.1rem', color: '#452b36', fontWeight: 700, fontFamily: 'monospace' }}>{text.dbblAccount}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#84747b' }}>{text.nexusPay}</div>
+                {paymentMethod === 'dbbl' && (
+                  <div style={{ width: 16, height: 16, borderRadius: '50%', border: '2px solid #a82450', background: '#a82450', display: 'flex', alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', marginLeft: 'auto' }}>
+                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff' }} />
+                  </div>
+                )}
+                </div>
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                 <div>
-                  <label htmlFor="payment-method" style={{ display: 'block', marginBottom: 6, color: '#55263b', fontWeight: 600 }}>
-                    {text.paymentMethodLabel}
-                  </label>
-                  <select
-                    id="payment-method"
-                    value={paymentMethod}
-                    onChange={e => {
-                      setPaymentMethod(e.target.value);
-                      setErrors(old => (old.paymentMethod ? { ...old, paymentMethod: '' } : old));
-                    }}
-                    aria-invalid={!!errors.paymentMethod}
-                    aria-describedby={errors.paymentMethod ? 'payment-method-error' : undefined}
-                    style={{ width: '100%', padding: 10, borderRadius: 7, border: '1px solid #ddcbd1' }}
-                  >
-                    <option value="">{text.selectOption}</option>
-                    <option value="bkash">bKash</option>
-                    <option value="nagad">Nagad</option>
-                  </select>
-                  {errors.paymentMethod && <span id="payment-method-error" className="field-error" role="alert">{errors.paymentMethod}</span>}
-                </div>
-                <div>
-                  <label htmlFor="transaction-id" style={{ display: 'block', marginBottom: 6, color: '#55263b', fontWeight: 600 }}>
-                    {text.transactionIdLabel}
+                  <label style={{ display: 'block', marginBottom: 6, color: '#55263b', fontWeight: 600 }}>
+                    {isBank ? text.accountHolderNameLabel : text.transactionIdLabel}
                   </label>
                   <input
                     id="transaction-id"
@@ -723,16 +787,16 @@ function RegistrationForm() {
                       setTransactionId(e.target.value);
                       setErrors(old => (old.transactionId ? { ...old, transactionId: '' } : old));
                     }}
-                    placeholder={text.transactionIdPlaceholder}
+                    placeholder={isBank ? text.accountHolderNamePlaceholder : text.transactionIdPlaceholder}
                     aria-invalid={!!errors.transactionId}
                     aria-describedby={errors.transactionId ? 'transaction-id-error' : undefined}
-                    style={{ width: '100%', padding: 10, borderRadius: 7, border: '1px solid #ddcbd1' }}
+                    style={{ width: '100%', padding: 10, borderRadius: 7, border: '1px solid ' + (errors.transactionId ? '#dc2626' : '#ddcbd1') }}
                   />
                   {errors.transactionId && <span id="transaction-id-error" className="field-error" role="alert">{errors.transactionId}</span>}
                 </div>
                 <div style={{ gridColumn: '1/-1' }}>
-                  <label htmlFor="sender-number" style={{ display: 'block', marginBottom: 6, color: '#55263b', fontWeight: 600 }}>
-                    {text.senderNumberLabel}
+                  <label style={{ display: 'block', marginBottom: 6, color: '#55263b', fontWeight: 600 }}>
+                    {isBank ? text.accountNumberLabel : text.senderNumberLabel}
                   </label>
                   <input
                     id="sender-number"
@@ -742,10 +806,10 @@ function RegistrationForm() {
                       setSenderNumber(e.target.value);
                       setErrors(old => (old.senderNumber ? { ...old, senderNumber: '' } : old));
                     }}
-                    placeholder={text.senderNumberPlaceholder}
+                    placeholder={isBank ? text.accountNumberPlaceholder : text.senderNumberPlaceholder}
                     aria-invalid={!!errors.senderNumber}
                     aria-describedby={errors.senderNumber ? 'sender-number-error' : undefined}
-                    style={{ width: '100%', padding: 10, borderRadius: 7, border: '1px solid #ddcbd1' }}
+                    style={{ width: '100%', padding: 10, borderRadius: 7, border: '1px solid ' + (errors.senderNumber ? '#dc2626' : '#ddcbd1') }}
                   />
                   {errors.senderNumber && <span id="sender-number-error" className="field-error" role="alert">{errors.senderNumber}</span>}
                 </div>
@@ -772,6 +836,33 @@ function RegistrationForm() {
               <div style={{ marginTop: 20, padding: 14, background: '#f4f1f7', borderRadius: 9, border: '1px solid #e0d3e0' }}>
                 <small style={{ color: '#75616a' }}>{text.privateBucketNote}</small>
               </div>
+
+              {(() => {
+                const charges: Array<{ label: string; amount: number }> = [];
+                if (values.videoCallOverseas === 'yes' && selectedEvent?.extra_guardian_charge) {
+                  charges.push({ label: text.overseasChargeLabel, amount: selectedEvent.extra_guardian_charge });
+                }
+                if (memberMode && selectedEvent?.extra_guardian_charge) {
+                  charges.push({ label: text.additionalMemberChargeLabel, amount: selectedEvent.extra_guardian_charge });
+                }
+                if (charges.length === 0) return null;
+                const total = charges.reduce((sum, c) => sum + c.amount, 0);
+                return (
+                  <div style={{ marginTop: 20, padding: 14, background: '#fffaf7', borderRadius: 9, border: '1px solid #e8d9c8' }}>
+                    <div style={{ fontWeight: 700, color: '#5d3c49', marginBottom: 8 }}>{text.extraChargeLabel}</div>
+                    {charges.map(c => (
+                      <div key={c.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#452b36', marginBottom: 4 }}>
+                        <span>{c.label}</span>
+                        <span>{c.amount}</span>
+                      </div>
+                    ))}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#a82450', fontSize: '0.95rem', marginTop: 6, borderTop: '1px solid #e8d9c8', paddingTop: 6 }}>
+                      <span>{text.totalExtraChargeLabel}</span>
+                      <span>{total}</span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
           {submitError && (
