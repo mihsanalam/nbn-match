@@ -66,8 +66,8 @@ const copy = {
     footerPrivacy: 'গোপনীয়তা নীতি',
     footerTerms: 'শর্তাবলি',
     footerContact: 'যোগাযোগ',
-    footerEmail: 'iwillchangeleater@gmail.com', // TODO: replace with real contact email
-    footerPhone: '+880 1XXX-XXXXXX', // TODO: replace with real contact phone
+    footerEmail: 'nbnmatchmakingevent@gmail.com',
+    footerPhone: '+8801895663064',
     footerCopyright: 'সকল অধিকার সংরক্ষিত।',
     footerNavLabel: 'ফুটার নেভিগেশন',
   },
@@ -130,8 +130,8 @@ const copy = {
     footerPrivacy: 'Privacy policy',
     footerTerms: 'Terms',
     footerContact: 'Contact',
-    footerEmail: 'iwillchangeleater@gmail.com', // TODO: replace with real contact email
-    footerPhone: '+880 1XXX-XXXXXX', // TODO: replace with real contact phone
+    footerEmail: 'nbnmatchmakingevent@gmail.com',
+    footerPhone: '+8801895663064',
     footerCopyright: 'All rights reserved.',
     footerNavLabel: 'Footer navigation',
   },
@@ -267,6 +267,7 @@ export default function HomePage() {
         </div>
       </div></section>
       <section className="section" id="about"><div className="container-wide about-grid">
+        {/* TODO: Replace /images/nbn-promo.jpg with a purdah-covered photo (no purdah-less photo). */}
         <div className="about-photo-wrap"><img className="about-photo" src="/images/nbn-promo.jpg" alt={text.promoAlt} draggable={false} loading="lazy" /></div>
         <div className="about-copy"><span className="eyebrow">{text.aboutEyebrow}</span><h2 style={{ fontSize: 'clamp(2rem,3.4vw,3rem)', lineHeight: 1.3, color: '#542237' }}>{text.aboutTitle}</h2>
           <p>{text.aboutP1}</p>
