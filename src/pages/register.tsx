@@ -245,6 +245,7 @@ function RegistrationForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
   const section = registrationSections[step];
   const memberMode = values.registeringFor === 'family';
   const isBank = paymentMethod === 'dbbl';
@@ -304,46 +305,77 @@ function RegistrationForm() {
     document.title = `${text.titleSuffix} | NBN Match Making Event`;
   }, [text.titleSuffix]);
 
-  const validate = () => {
+  type FirstError = { name: string; message: string } | null;
+
+  const validate = (): { valid: boolean; firstError: FirstError } => {
     const next: Record<string, string> = {};
+    let firstError: FirstError = null;
+
+    const setFieldError = (name: string, message: string) => {
+      next[name] = message;
+      if (!firstError) firstError = { name, message };
+    };
     (requiredByStep[step] || []).forEach(name => {
-      if (!values[name]?.trim()) next[name] = text.requiredError;
+      if (!values[name]?.trim()) setFieldError(name, text.requiredError);
     });
-    if (step === 0 && values.phone && !isPhoneLengthValid(values.phone)) next.phone = text.phoneError;
-    if (step === 0 && values.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email)) next.email = text.emailError;
+    if (step === 0 && values.phone && !isPhoneLengthValid(values.phone)) setFieldError('phone', text.phoneError);
+    if (step === 0 && values.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email)) setFieldError('email', text.emailError);
     if (step === 0 && values.birthDate && selectedEvent?.age_range) {
       const range = parseAgeRange(selectedEvent.age_range);
       const age = calcAge(values.birthDate);
       if (range && age !== null && (age < range.min || age > range.max)) {
-        next.birthDate = text.ageRangeError;
+        setFieldError('birthDate', text.ageRangeError);
       }
     }
     if (step === 1) {
       // A half-filled sibling entry is an error; a completely empty one is just an unused card.
-      Object.assign(next, validateSiblings(siblings, text.requiredError));
+      const sibErr = validateSiblings(siblings, text.requiredError);
+      Object.assign(next, sibErr);
+      if (!firstError) {
+        const sibKey = Object.keys(sibErr)[0];
+        if (sibKey) firstError = { name: sibKey, message: sibErr[sibKey] };
+      }
     }
     if (step === 3 && values.aboutSelf && wordCount(values.aboutSelf) > 100) {
-      next.aboutSelf = text.aboutSelfTooLongError;
+      setFieldError('aboutSelf', text.aboutSelfTooLongError);
     }
     if (step === 4 && memberMode) {
       ['memberName', 'memberRelation'].forEach(name => {
-        if (!values[name]?.trim()) next[name] = text.memberForError;
+        if (!values[name]?.trim()) setFieldError(name, text.memberForError);
       });
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return { valid: Object.keys(next).length === 0, firstError };
+  };
+
+  const showErrorToast = (firstError: { name: string; message: string }) => {
+    setToast({ message: firstError.message, type: 'error' });
+    setTimeout(() => {
+      const el = document.getElementById(`field-${firstError.name}`);
+      if (el) {
+        (el as HTMLElement).focus?.();
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 100);
   };
 
   const nextStep = () => {
-    if (validate()) {
-      setStep(Math.min(step + 1, registrationSections.length - 1));
-      setSubmitError(null);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const result = validate();
+    if (!result.valid && result.firstError) {
+      showErrorToast(result.firstError);
+      return;
     }
+    setStep(Math.min(step + 1, registrationSections.length - 1));
+    setSubmitError(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const submit = async () => {
-    if (!validate()) return;
+    const submitResult = validate();
+    if (!submitResult.valid && submitResult.firstError) {
+      showErrorToast(submitResult.firstError);
+      return;
+    }
     if (!selectedEvent) {
       setSubmitError(text.registrationClosedError);
       return;
@@ -461,6 +493,30 @@ function RegistrationForm() {
 
   return (
     <div className="form-page">
+      {toast && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 16,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 50,
+            padding: '12px 20px',
+            borderRadius: 10,
+            background: toast.type === 'error' ? '#fdecea' : '#e7f4ea',
+            color: toast.type === 'error' ? '#a52246' : '#2e7d5b',
+            border: toast.type === 'error' ? '1px solid #f5c6cb' : '1px solid #b9e4c8',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+            fontSize: '0.95rem',
+            fontWeight: 600,
+            textAlign: 'center',
+            minWidth: 300,
+          }}
+          role="alert"
+        >
+          {toast.message}
+        </div>
+      )}
       <div className="form-top">
         <div className="container-wide">
           <span className="eyebrow">{text.brand}</span>
