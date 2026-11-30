@@ -325,10 +325,34 @@ function RegistrationForm() {
       if (!values[name]?.trim()) setFieldError(name, text.requiredError);
     });
 
+    if (checkAll) {
+      // Full validation on submit: every field is required EXCEPT the 3 exceptions:
+      // (1) Add Member Details section (memberName, memberRelation, memberPhone — conditional on family mode),
+      // (2) Additional member's ID card upload (conditional on family mode),
+      // (3) Girls' hijab/niqab question (wearNiqabHijab — conditional on woman gender).
+      const requiredExceptions = new Set(['wearNiqabHijab', 'memberName', 'memberRelation', 'memberPhone']);
+      for (const section of registrationSections) {
+        for (const field of section.fields) {
+          if (requiredExceptions.has(field.name)) continue;
+          const val = values[field.name];
+          if (!val?.trim()) setFieldError(field.name, text.requiredError);
+        }
+      }
+      // Member fields become required when registering for a family member
+      if (memberMode) {
+        ['memberName', 'memberRelation'].forEach(name => {
+          if (!values[name]?.trim()) setFieldError(name, text.memberForError);
+        });
+      }
+      // Hijab/niqab is required for women
+      if (values.gender === 'woman' && !values.wearNiqabHijab?.trim()) {
+        setFieldError('wearNiqabHijab', text.requiredError);
+      }
+    }
+
     if (step === 0 && values.phone && !isPhoneLengthValid(values.phone)) setFieldError('phone', text.phoneError);
     if (step === 0 && values.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email)) setFieldError('email', text.emailError);
 
-    // Age range validation: run on step 0 navigation AND on full submit (checkAll)
     if ((step === 0 || checkAll) && values.birthDate && selectedEvent?.age_range) {
       const range = parseAgeRange(selectedEvent.age_range);
       const age = calcAge(values.birthDate);
