@@ -135,8 +135,8 @@ export const registrationSections: {
 ];
 
 export const memberFields: RegistrationFieldDefinition[] = [
-  { name: 'memberName', label: text('সদস্যের পূর্ণ নাম', 'Member’s full name'), required: true },
-  { name: 'memberRelation', label: text('আপনার সাথে সম্পর্ক', 'Relationship to you'), required: true },
+  { name: 'memberName', label: text('সদস্যের পূর্ণ নাম', 'Member’s full name') },
+  { name: 'memberRelation', label: text('আপনার সাথে সম্পর্ক', 'Relationship to you') },
   { name: 'memberPhone', label: text('সদস্যের যোগাযোগ নম্বর', 'Member’s contact number'), type: 'tel' },
 ];
 

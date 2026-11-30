@@ -401,7 +401,8 @@ function RegistrationForm() {
     if (!senderNumber.trim()) paymentErrors.senderNumber = text.senderNumberError;
     if (!consent) paymentErrors.consent = text.consentError;
     if (!photoFile) paymentErrors.photoRequired = text.requiredError;
-    if (!idCardFile) paymentErrors.idCardRequired = text.requiredError;
+    // ID card is mandatory only when registering for an additional family member
+    if (memberMode && !idCardFile) paymentErrors.idCardRequired = text.requiredError;
     if (!accompanyingNidFile) paymentErrors.accompanyingNidRequired = text.requiredError;
     if (Object.keys(paymentErrors).length > 0) {
       setErrors(old => ({ ...old, ...paymentErrors }));
@@ -431,7 +432,7 @@ function RegistrationForm() {
         guardian_phone: values.guardianPhone || null,
         guardian_age: values.guardianAge ? Number(values.guardianAge) : null,
         guardian_relation: values.guardianRelation || null,
-        guardian_charge: values.videoCallOverseas === 'yes' ? selectedEvent?.extra_guardian_charge ?? 0 : 0,
+        guardian_charge: (values.videoCallOverseas === 'yes' || memberMode) ? selectedEvent?.extra_guardian_charge ?? 0 : 0,
         father_phone: values.fatherPhone || null,
         mother_phone: values.motherPhone || null,
         form_data: {
