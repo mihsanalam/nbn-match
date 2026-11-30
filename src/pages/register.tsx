@@ -573,6 +573,9 @@ function RegistrationForm() {
               )}
               <div style={{ marginTop: 16, padding: 14, background: '#fffaf7', borderRadius: 9, border: '1px solid #e8d9c8' }}>
                 <strong style={{ color: '#5d3446' }}>{text.eventCodeLabel}</strong> {selectedEvent.event_code}
+                {selectedEvent.area && (
+                  <span style={{ marginLeft: 16, color: '#75616a' }}><strong style={{ color: '#5d3446' }}>{text.areaLabel}:</strong> {selectedEvent.area}</span>
+                )}
                 <span style={{ marginLeft: 16, color: '#75616a' }}>{text.priceLabel} {selectedEvent.price}</span>
                 {selectedEvent.discount_price > 0 && (
                   <span style={{ marginLeft: 12, color: '#2e7d5b' }}>{text.discountPriceLabel} {selectedEvent.discount_price}</span>
