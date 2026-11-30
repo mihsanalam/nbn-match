@@ -199,7 +199,11 @@ function FilePicker({
 
 /** Parse "18-40" or "30-50" or "40-60+" → { min, max } where max=Infinity for "+" */
 function parseAgeRange(range: string): { min: number; max: number } | null {
-  const match = range.trim().match(/^(\d+)[-–](\d+)(\+?)$/);
+  if (!range) return null;
+  const trimmed = range.trim();
+  // Normalize various dash characters to a single hyphen
+  const normalized = trimmed.replace(/[–—−]/g, '-');
+  const match = normalized.match(/^(\d+)\s*-\s*(\d+)(\+?)$/);
   if (!match) return null;
   const min = parseInt(match[1], 10);
   const max = match[3] === '+' ? Infinity : parseInt(match[2], 10);
@@ -307,7 +311,7 @@ function RegistrationForm() {
 
   type FirstError = { name: string; message: string } | null;
 
-  const validate = (): { valid: boolean; firstError: FirstError } => {
+  const validate = (checkAll = false): { valid: boolean; firstError: FirstError } => {
     const next: Record<string, string> = {};
     let firstError: FirstError = null;
 
@@ -315,18 +319,24 @@ function RegistrationForm() {
       next[name] = message;
       if (!firstError) firstError = { name, message };
     };
+
+    // Step navigation: only critical fields block moving forward
     (requiredByStep[step] || []).forEach(name => {
       if (!values[name]?.trim()) setFieldError(name, text.requiredError);
     });
+
     if (step === 0 && values.phone && !isPhoneLengthValid(values.phone)) setFieldError('phone', text.phoneError);
     if (step === 0 && values.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email)) setFieldError('email', text.emailError);
-    if (step === 0 && values.birthDate && selectedEvent?.age_range) {
+
+    // Age range validation: run on step 0 navigation AND on full submit (checkAll)
+    if ((step === 0 || checkAll) && values.birthDate && selectedEvent?.age_range) {
       const range = parseAgeRange(selectedEvent.age_range);
       const age = calcAge(values.birthDate);
       if (range && age !== null && (age < range.min || age > range.max)) {
         setFieldError('birthDate', text.ageRangeError);
       }
     }
+
     if (step === 1) {
       // A half-filled sibling entry is an error; a completely empty one is just an unused card.
       const sibErr = validateSiblings(siblings, text.requiredError);
@@ -371,7 +381,7 @@ function RegistrationForm() {
   };
 
   const submit = async () => {
-    const submitResult = validate();
+    const submitResult = validate(true);
     if (!submitResult.valid && submitResult.firstError) {
       showErrorToast(submitResult.firstError);
       return;
