@@ -657,7 +657,7 @@ function RegistrationForm() {
           {step < 5 && (
             <div className="form-grid">
               {section.fields
-                .filter(f => !['presentHouseRoad','presentThana','presentDistrict','presentDivision','permanentVillage','permanentThana','permanentDistrict','permanentDivision'].includes(f.name))
+                .filter(f => !['presentHouseRoad','presentThana','presentDivision','permanentVillage','permanentThana','permanentDivision'].includes(f.name))
                 .map(field => {
                   // Only show health conditions textarea when committed to fitness is Yes
                   if (field.name === 'healthConditions' && values.committedToFitness !== 'yes') {
@@ -691,8 +691,9 @@ function RegistrationForm() {
             <>
               <h3 style={{ color: '#5d3446', margin: '24px 0 8px', fontSize: '1rem', fontWeight: 700 }}>{text.presentAddressHeading}</h3>
               <div className="form-grid">
-                {['presentHouseRoad','presentThana','presentDistrict','presentDivision'].map(name => {
-                  const field = section.fields.find(f => f.name === name)!;
+                {['presentHouseRoad','presentThana','presentDivision'].map(name => {
+                  const field = section.fields.find(f => f.name === name);
+                  if (!field) return null;
                   return (
                     <Field key={name} field={field} value={values[name] || ''} error={errors[name]} onChange={update} language={language} />
                   );
@@ -700,8 +701,9 @@ function RegistrationForm() {
               </div>
               <h3 style={{ color: '#5d3446', margin: '24px 0 8px', fontSize: '1rem', fontWeight: 700 }}>{text.permanentAddressHeading}</h3>
               <div className="form-grid">
-                {['permanentVillage','permanentThana','permanentDistrict','permanentDivision'].map(name => {
-                  const field = section.fields.find(f => f.name === name)!;
+                {['permanentVillage','permanentThana','permanentDivision'].map(name => {
+                  const field = section.fields.find(f => f.name === name);
+                  if (!field) return null;
                   return (
                     <Field key={name} field={field} value={values[name] || ''} error={errors[name]} onChange={update} language={language} />
                   );
