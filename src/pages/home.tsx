@@ -255,7 +255,7 @@ function Footer() {
       <div className="footer-information">
         <h3>{text.footerInformation}</h3>
         <p>{text.footerPrivacy}</p>
-        <p>{text.footerTerms}</p>
+        <p><Link to="/terms">{text.footerTerms}</Link></p>
         <h3>{text.footerContact}</h3>
         <p><a href={`mailto:${text.footerEmail}`}>{text.footerEmail}</a></p>
         <p><a href={`tel:${text.footerPhone}`}>{text.footerPhone}</a></p>
