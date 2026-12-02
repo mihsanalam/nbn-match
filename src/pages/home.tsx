@@ -298,13 +298,30 @@ export default function HomePage() {
           <div className="hero-note"><strong>{text.heroNoteTitle}</strong>{text.heroNote}</div>
         </div>
       </div></section>
-      <section className="section" id="about"><div className="container-wide about-grid">
-        {/* TODO: Replace /images/nbn-promo.jpg with a purdah-covered photo (no purdah-less photo). */}
-        <div className="about-photo-wrap"><img className="about-photo" src="/images/nbn-promo.jpg" alt={text.promoAlt} draggable={false} loading="lazy" /></div>
-        <div className="about-copy"><span className="eyebrow">{text.aboutEyebrow}</span><h2 style={{ fontSize: 'clamp(2rem,3.4vw,3rem)', lineHeight: 1.3, color: '#542237' }}>{text.aboutTitle}</h2>
-          <p>{text.aboutP1}</p>
-          <p>{text.aboutP2}</p>
-          <div className="note-strip">{text.aboutNote}</div>
+      <section className="section" id="about"><div className="container-wide">
+        <div className="about-grid">
+          {/* TODO: Replace /images/nbn-promo.jpg with a purdah-covered photo (no purdah-less photo). */}
+          <div className="about-photo-wrap"><img className="about-photo" src="/images/nbn-promo.jpg" alt={text.promoAlt} draggable={false} loading="lazy" /></div>
+          <div className="about-copy"><span className="eyebrow">{text.aboutEyebrow}</span><h2 style={{ fontSize: 'clamp(2rem,3.4vw,3rem)', lineHeight: 1.3, color: '#542237' }}>{text.aboutTitle}</h2>
+            <p>{text.aboutP1}</p>
+            <p>{text.aboutP2}</p>
+            <div className="note-strip">{text.aboutNote}</div>
+          </div>
+        </div>
+        <div className="about-details">
+          <div className="about-detail-col">
+            <h3>{text.aboutWhyTitle}</h3>
+            <ul>
+              {text.aboutWhy.map(([title, description]) => <li key={title}><strong>{title}:</strong> {description}</li>)}
+            </ul>
+          </div>
+          <div className="about-detail-col">
+            <h3>{text.aboutExpTitle}</h3>
+            <p>{text.aboutExpIntro}</p>
+            <ul>
+              {text.aboutExp.map(item => <li key={item}>{item}</li>)}
+            </ul>
+          </div>
         </div>
       </div></section>
       <section className="section" id="how-it-works" style={{ background: '#fffaf7' }}><div className="container-wide">
