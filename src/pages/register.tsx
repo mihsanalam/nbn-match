@@ -253,6 +253,10 @@ function RegistrationForm() {
   const section = registrationSections[step];
   const memberMode = values.registeringFor === 'family';
   const isBank = paymentMethod === 'dbbl';
+  const hasDiscount = !!selectedEvent && selectedEvent.price > 0 && selectedEvent.discount_price > 0 && selectedEvent.discount_price < selectedEvent.price;
+  const discountPercent = hasDiscount && selectedEvent
+    ? Math.round((1 - selectedEvent.discount_price / selectedEvent.price) * 100)
+    : 0;
 
   const update = (name: string, value: string) => {
     setValues(old => ({ ...old, [name]: value }));
@@ -611,15 +615,31 @@ function RegistrationForm() {
                 {selectedEvent.area && (
                   <span style={{ marginLeft: 16, color: '#75616a' }}><strong style={{ color: '#5d3446' }}>{text.areaLabel}:</strong> {selectedEvent.area}</span>
                 )}
-                <span style={{ marginLeft: 16, color: '#75616a' }}>{text.priceLabel} {selectedEvent.price}</span>
-                {selectedEvent.discount_price > 0 && (
-                  <span style={{ marginLeft: 12, color: '#2e7d5b' }}>{text.discountPriceLabel} {selectedEvent.discount_price}</span>
-                )}
                 {values.videoCallOverseas === 'yes' && selectedEvent.extra_guardian_charge && (
                   <span style={{ marginLeft: 12, color: '#2e7d5b' }}>{text.overseasFeeLabel} {selectedEvent.extra_guardian_charge}</span>
                 )}
                 {selectedEvent.age_range && (
                   <span style={{ marginLeft: 12, color: '#75616a' }}>{text.ageRangeLabel}: <strong style={{ color: '#5d3446' }}>{selectedEvent.age_range}</strong></span>
+                )}
+                {hasDiscount ? (
+                  <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px dashed #e0c9b3', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 10px', borderRadius: 999, background: '#2e7d5b', color: '#fff', fontSize: '0.85rem', fontWeight: 700, letterSpacing: '0.02em' }}>
+                      {discountPercent}% {text.discountOffLabel}
+                    </span>
+                    <span style={{ color: '#75616a' }}>
+                      {text.originalPriceLabel} <s style={{ color: '#a52246' }}>৳ {selectedEvent.price}</s>
+                    </span>
+                    <span style={{ color: '#452b36' }}>
+                      {text.payableLabel} <strong style={{ color: '#2e7d5b', fontSize: '1.15rem' }}>৳ {selectedEvent.discount_price}</strong>
+                    </span>
+                    <span style={{ color: '#2e7d5b', fontSize: '0.9rem' }}>
+                      {text.youSaveLabel} ৳ {selectedEvent.price - selectedEvent.discount_price}
+                    </span>
+                  </div>
+                ) : (
+                  <div style={{ marginTop: 10, color: '#75616a' }}>
+                    {text.priceLabel} <strong style={{ color: '#5d3446' }}>৳ {selectedEvent.price}</strong>
+                  </div>
                 )}
               </div>
             </>
@@ -786,6 +806,39 @@ function RegistrationForm() {
               </div>
 
               <h3 style={{ color: '#55263b', marginTop: 24, marginBottom: 12 }}>{text.paymentDetails}</h3>
+              {selectedEvent && (
+                <div
+                  style={{
+                    marginBottom: 16,
+                    padding: '16px 20px',
+                    borderRadius: 12,
+                    background: '#e7f4ea',
+                    border: '1px solid #b9e4c8',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px 16px',
+                  }}
+                >
+                  <span style={{ color: '#2e4b3a', fontWeight: 700, fontSize: '0.95rem' }}>{text.amountToPayLabel}</span>
+                  <span style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px 12px' }}>
+                    {hasDiscount && (
+                      <span style={{ color: '#6b7d72', fontSize: '0.95rem' }}>
+                        {text.originalPriceLabel} <s style={{ color: '#a52246' }}>৳ {selectedEvent.price}</s>
+                      </span>
+                    )}
+                    <strong style={{ fontSize: '2rem', lineHeight: 1, color: '#2e7d5b', fontWeight: 800 }}>
+                      ৳ {hasDiscount ? selectedEvent.discount_price : selectedEvent.price}
+                    </strong>
+                    {hasDiscount && (
+                      <span style={{ background: '#2e7d5b', color: '#fff', padding: '3px 10px', borderRadius: 999, fontSize: '0.8rem', fontWeight: 700 }}>
+                        {discountPercent}% {text.discountOffLabel}
+                      </span>
+                    )}
+                  </span>
+                </div>
+              )}
               <div style={{ marginBottom: 8, fontSize: '0.85rem', color: '#75616a' }}>{text.paymentViaLabel}</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 16 }}>
                 <div
