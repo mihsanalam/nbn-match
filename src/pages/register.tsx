@@ -6,6 +6,7 @@ import { useLanguage, type Language } from '@/lib/language';
 import { isPhoneLengthValid } from '@/lib/candidate-phone';
 import {
   memberFields,
+  normalizeDivision,
   registrationLabels,
   registrationSections,
   requiredByStep,
@@ -362,6 +363,15 @@ function RegistrationForm() {
       const age = calcAge(values.birthDate);
       if (range && age !== null && (age < range.min || age > range.max)) {
         setFieldError('birthDate', text.ageRangeError);
+      }
+    }
+
+    // C6: an event may target a specific division (e.g. Dhaka). When the event
+    // area matches a known division, the candidate's home division must match.
+    if ((step === 0 || checkAll) && selectedEvent?.area) {
+      const eventDivision = normalizeDivision(selectedEvent.area);
+      if (eventDivision && values.city && values.city !== eventDivision) {
+        setFieldError('city', text.areaMismatch.replace('{area}', selectedEvent.area));
       }
     }
 
