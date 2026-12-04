@@ -226,8 +226,8 @@ export default function AddMemberDetailsPage() {
           <p style={{ color: '#75616a', margin: 0 }}>{text.intro}</p>
         </div>
       </div>
-      <div className="container-wide form-layout">
-        <main className="form-panel">
+      <div className="container-wide" style={{ padding: '34px 0 70px' }}>
+        <main className="form-panel" style={{ maxWidth: 780, margin: '0 auto' }}>
           <form onSubmit={handleSubmit} noValidate>
             <div style={{ marginBottom: 28 }}>
               <h3 style={{ color: '#5d3c49', fontWeight: 700, fontSize: '1rem', marginBottom: 14 }}>{text.registeringAs}</h3>
@@ -260,6 +260,11 @@ export default function AddMemberDetailsPage() {
                   <span style={{ fontSize: '0.78rem', color: '#b2335b', fontWeight: 600 }}>{text.additionalMemberSub}</span>
                 </button>
               </div>
+              {registrationType === 'additional' && additionalFee > 0 && (
+                <p style={{ marginTop: 10, marginBottom: 0, fontSize: '0.85rem', color: '#5d3c49', fontWeight: 600 }}>
+                  {text.additionalFeeLabel}: ৳ {additionalFee}
+                </p>
+              )}
             </div>
 
             <div className="form-grid" style={{ marginBottom: 24 }}>
