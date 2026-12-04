@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Mail, Phone, MapPin } from 'lucide-react';
+import { User, FileText } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { useLanguage, type Language } from '@/lib/language';
+import { getOpenEvents } from '@/lib/registration-service';
 
 type AddMemberValues = {
   registrationType: 'representative' | 'additional';
@@ -21,7 +22,7 @@ const copy = {
     registeringAs: 'তিনি কে হিসেবে নিবন্ধন করছেন?',
     representative: 'প্রতিনিধি',
     representativeSub: '(শুধুমাত্র বিদেশগামীদের জন্য)',
-    representativeNote: '(মৌলিক ফি 중에 অন্তর্ভুক্ত)',
+    representativeNote: '(মৌলিক ফির মধ্যে অন্তর্ভুক্ত)',
     additionalMember: 'অতিরিক্ত সদস্য',
     additionalMemberSub: '(অতিরিক্ত ফি প্রয়োগ হয়)',
     ageLabel: 'বয়স',
@@ -42,6 +43,16 @@ const copy = {
     submit: 'জমা দিন',
     submitting: 'জমা হচ্ছে...',
     titleSuffix: 'সদস্যের বিবরণ',
+    docsHeading: 'নথি ও যাচাই',
+    idCardLabel: 'অতিরিক্ত সদস্যের জাতীয় পরিচয়পত্র',
+    idCardRequiredNote: '(অতিরিক্ত সদস্যের জন্য বাধ্যতামূলক)',
+    idCardOptionalNote: '(ঐচ্ছিক)',
+    idCardRequiredError: 'অতিরিক্ত সদস্যের আইডি কার্ড আপলোড করুন।',
+    chooseFile: 'ফাইল নির্বাচন করুন',
+    removeFile: 'সরান',
+    fileTypeError: 'JPG, PNG বা PDF ফাইল দিন।',
+    additionalFeeLabel: 'অতিরিক্ত সদস্য ফি',
+    feeNote: 'এই ফি আপনার মোট রেজিস্ট্রেশন ফি-এর সাথে যোগ হবে।',
   },
   en: {
     brand: 'NBN Match Making Event',
@@ -71,6 +82,16 @@ const copy = {
     submit: 'Submit',
     submitting: 'Submitting...',
     titleSuffix: 'Add Member Details',
+    docsHeading: 'Documents & Verification',
+    idCardLabel: "Additional Member's ID Card",
+    idCardRequiredNote: '(Required for Additional Member)',
+    idCardOptionalNote: '(Optional)',
+    idCardRequiredError: "Upload the additional member's ID card.",
+    chooseFile: 'Choose file',
+    removeFile: 'Remove',
+    fileTypeError: 'Please choose a JPG, PNG, or PDF file.',
+    additionalFeeLabel: 'Additional member fee',
+    feeNote: 'This fee will be added to your total registration fee.',
   },
 } satisfies Record<Language, Record<string, string>>;
 
@@ -97,6 +118,22 @@ export default function AddMemberDetailsPage() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [idCardFile, setIdCardFile] = useState<File | null>(null);
+  const [additionalFee, setAdditionalFee] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    getOpenEvents()
+      .then((events) => {
+        if (cancelled) return;
+        const fee = events.find((e) => e.additional_member_fee > 0)?.additional_member_fee
+          ?? events[0]?.additional_member_fee
+          ?? 0;
+        setAdditionalFee(fee);
+      })
+      .catch(() => { /* fee is informational; ignore load errors */ });
+    return () => { cancelled = true; };
+  }, []);
 
   const repSelected = registrationType === 'representative';
   const repButtonStyle = {
@@ -144,6 +181,9 @@ export default function AddMemberDetailsPage() {
     if (!values.phone.trim()) next.phone = text.requiredError;
     if (!values.email.trim()) next.email = text.requiredError;
     else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email)) next.email = text.emailError;
+    // The additional member's ID card is mandatory only when registering an
+    // additional member; for a representative it stays optional.
+    if (registrationType === 'additional' && !idCardFile) next.idCard = text.idCardRequiredError;
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -299,6 +339,60 @@ export default function AddMemberDetailsPage() {
                   style={inputStyle(emailBorder)}
                 />
                 {errorSpan(errors.email)}
+              </div>
+            </div>
+
+            <div style={{ marginTop: 28, paddingTop: 20, borderTop: '1px solid #eadfe4' }}>
+              <h3 style={{ color: '#5d3c49', fontWeight: 700, fontSize: '1rem', marginBottom: 12 }}>
+                {text.docsHeading}
+              </h3>
+              <div style={{ padding: 14, border: '1px solid ' + (errors.idCard ? '#dc2626' : '#ddcbd1'), borderRadius: 9, background: '#fffdfa' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <strong style={{ color: '#5d3446', fontSize: '0.9rem' }}>{text.idCardLabel}</strong>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, color: registrationType === 'additional' ? '#b2335b' : '#84747b' }}>
+                    {registrationType === 'additional' ? text.idCardRequiredNote : text.idCardOptionalNote}
+                  </span>
+                </div>
+                {idCardFile ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <FileText size={18} color="#9b3157" />
+                    <span style={{ fontSize: '0.88rem', color: '#452b36' }}>{idCardFile.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setIdCardFile(null)}
+                      style={{ marginLeft: 'auto', background: 'none', border: 0, color: '#a52246', cursor: 'pointer', fontSize: '0.85rem', textDecoration: 'underline' }}
+                    >
+                      {text.removeFile}
+                    </button>
+                  </div>
+                ) : (
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 14px', border: '1px solid #ddcbd1', borderRadius: 7, background: '#fff', color: '#452b36', cursor: 'pointer', fontSize: '0.9rem' }}>
+                    {text.chooseFile}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,application/pdf"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0] ?? null;
+                        if (!f) return;
+                        if (!['image/jpeg', 'image/png', 'application/pdf'].includes(f.type)) {
+                          alert(text.fileTypeError);
+                          return;
+                        }
+                        setIdCardFile(f);
+                        setErrors(old => { const next = { ...old }; delete next.idCard; return next; });
+                      }}
+                    />
+                  </label>
+                )}
+                {errors.idCard && (
+                  <span style={{ display: 'block', marginTop: 6, fontSize: '0.8rem', color: '#a52246' }}>{errors.idCard}</span>
+                )}
+                {registrationType === 'additional' && additionalFee > 0 && (
+                  <p style={{ margin: '10px 0 0', fontSize: '0.85rem', color: '#5d3c49' }}>
+                    <strong>{text.additionalFeeLabel}:</strong> ৳ {additionalFee} — {text.feeNote}
+                  </p>
+                )}
               </div>
             </div>
 
