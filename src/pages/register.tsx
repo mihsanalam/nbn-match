@@ -691,8 +691,8 @@ function RegistrationForm() {
               {section.fields
                 .filter(f => !['presentHouseRoad','presentThana','presentDivision','permanentVillage','permanentThana','permanentDivision'].includes(f.name))
                 .map(field => {
-                  // Only show health conditions textarea when committed to fitness is Yes
-                  if (field.name === 'healthConditions' && values.committedToFitness !== 'yes') {
+                  // Only show health conditions textarea when committed to fitness is No
+                  if (field.name === 'healthConditions' && values.committedToFitness !== 'no') {
                     return null;
                   }
                   return (
