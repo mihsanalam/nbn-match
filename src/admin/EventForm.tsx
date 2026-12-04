@@ -154,18 +154,34 @@ export function EventForm({ editingCode, editingId, initial, onSaved, onCancel }
               />
             </div>
             <div className='space-y-1.5'>
-              <label htmlFor='event-charge' className={labelClassName}>
-                Extra guardian charge
+              <label htmlFor='event-overseas-fee' className={labelClassName}>
+                Overseas video call fee
               </label>
               <input
-                id='event-charge'
-                name='extra_guardian_charge'
+                id='event-overseas-fee'
+                name='overseas_fee'
                 type='number'
                 min={0}
                 step='any'
                 required
-                value={form.extra_guardian_charge}
-                onChange={(event) => set('extra_guardian_charge', Number(event.target.value))}
+                value={form.overseas_fee}
+                onChange={(event) => set('overseas_fee', Number(event.target.value))}
+                className={inputClassName}
+              />
+            </div>
+            <div className='space-y-1.5'>
+              <label htmlFor='event-member-fee' className={labelClassName}>
+                Additional member fee
+              </label>
+              <input
+                id='event-member-fee'
+                name='additional_member_fee'
+                type='number'
+                min={0}
+                step='any'
+                required
+                value={form.additional_member_fee}
+                onChange={(event) => set('additional_member_fee', Number(event.target.value))}
                 className={inputClassName}
               />
             </div>

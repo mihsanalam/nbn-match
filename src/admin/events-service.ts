@@ -27,6 +27,8 @@ export interface AdminEvent {
   religion: string | null;
   shift: string | null;
   extra_guardian_charge: number;
+  overseas_fee: number;
+  additional_member_fee: number;
   links_open_at: string | null;
   links_close_at: string | null;
   max_requests_per_person: number;
@@ -59,6 +61,8 @@ export interface EventFormValues {
   religion: string | null;
   shift: string | null;
   extra_guardian_charge: number;
+  overseas_fee: number;
+  additional_member_fee: number;
   links_open_at: string | null;
   links_close_at: string | null;
   max_requests_per_person: number;
@@ -76,6 +80,8 @@ export const EMPTY_EVENT_FORM: EventFormValues = {
   religion: null,
   shift: null,
   extra_guardian_charge: 0,
+  overseas_fee: 0,
+  additional_member_fee: 0,
   links_open_at: null,
   links_close_at: null,
   max_requests_per_person: 8,
@@ -95,6 +101,8 @@ export function eventFormFromRow(row: AdminEvent): EventFormValues {
     religion: row.religion,
     shift: row.shift,
     extra_guardian_charge: row.extra_guardian_charge,
+    overseas_fee: row.overseas_fee,
+    additional_member_fee: row.additional_member_fee,
     links_open_at: row.links_open_at,
     links_close_at: row.links_close_at,
     max_requests_per_person: row.max_requests_per_person,
