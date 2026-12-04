@@ -21,7 +21,7 @@ const option = (value: string, bn: string, en: string): RegistrationOption => ({
 });
 const selectPrompt = option('', 'নির্বাচন করুন', 'Select an option');
 
-const divisionOptions = [
+export const divisionOptions = [
   selectPrompt,
   option('dhaka',      'ঢাকা',        'Dhaka'),
   option('chattogram', 'চট্টগ্রাম',   'Chattogram'),
@@ -32,6 +32,31 @@ const divisionOptions = [
   option('rangpur',    'রংপুর',      'Rangpur'),
   option('mymensingh', 'ময়মনসিংহ',   'Mymensingh'),
 ];
+
+// Event "area" is free text in the admin form, so normalise the known division
+// names/aliases (English or Bangla) to the option value used by `city`.
+const divisionAliases: Record<string, string> = {
+  dhaka: 'dhaka', 'ঢাকা': 'dhaka',
+  chattogram: 'chattogram', chittagong: 'chattogram', 'চট্টগ্রাম': 'chattogram',
+  rajshahi: 'rajshahi', 'রাজশাহী': 'rajshahi',
+  khulna: 'khulna', 'খুলনা': 'khulna',
+  barishal: 'barishal', barisal: 'barishal', 'বরিশাল': 'barishal',
+  sylhet: 'sylhet', 'সিলেট': 'sylhet',
+  rangpur: 'rangpur', 'রংপুর': 'rangpur',
+  mymensingh: 'mymensingh', 'ময়মনসিংহ': 'mymensingh',
+};
+
+export function normalizeDivision(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const key = value
+    .trim()
+    .toLowerCase()
+    .replace(/বিভাগ/g, '')
+    .replace(/\bdivision\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return divisionAliases[key] ?? null;
+}
 const yesNoOptions = [selectPrompt, option('yes', 'হ্যাঁ', 'Yes'), option('no', 'না', 'No')];
 const siblingRelationOptions = [selectPrompt, option('brother', 'ভাই', 'Brother'), option('sister', 'বোন', 'Sister')];
 const siblingMaritalStatusOptions = [selectPrompt, option('never-married', 'কখনো বিয়ে করেননি', 'Never Married'), option('married', 'বিবাহিত', 'Married'), option('divorced', 'বিচ্ছেদ', 'Divorced'), option('widowed', 'বিধবা / বিধুর', 'Widowed')];
@@ -163,6 +188,7 @@ export const registrationLabels = {
     requiredError: 'এই তথ্যটি পূরণ করা আবশ্যক।',
     phoneError: 'একটি সঠিক ফোন নম্বর লিখুন।',
     emailError: 'একটি সঠিক ইমেইল ঠিকানা লিখুন।',
+    areaMismatch: 'এই ইভেন্টটি শুধুমাত্র {area} বিভাগের প্রার্থীদের জন্য। আপনার হোম ডিভিশন এর সাথে মিলছে না।',
     aboutSelfTooLongError: 'শব্দ সীমা অতিক্রম করছেন (সর্বোচ্চ ১০০ শব্দ)।',
     chooseDocuments: 'নথি নির্বাচন করুন',
     optionalDemo: '(ঐচ্ছিক)',
@@ -260,6 +286,7 @@ export const registrationLabels = {
     requiredError: 'This field is required.',
     phoneError: 'Enter a valid phone number.',
     emailError: 'Enter a valid email address.',
+    areaMismatch: 'This event is only for candidates from the {area} division. Your home division does not match.',
     aboutSelfTooLongError: 'Word limit exceeded (maximum 100 words).',
     chooseDocuments: 'Choose documents',
     optionalDemo: '(optional)',

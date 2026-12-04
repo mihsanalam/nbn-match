@@ -9,6 +9,7 @@ import {
   type EventStatus,
 } from './events-service';
 import { isValidEventCapacity } from '@/lib/gender-capacity';
+import { divisionOptions } from '@/lib/registration-copy';
 
 const inputClassName =
   'w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -209,10 +210,17 @@ export function EventForm({ editingCode, editingId, initial, onSaved, onCancel }
                 id='event-area'
                 name='area'
                 type='text'
+                list='event-area-options'
+                placeholder='e.g. Dhaka'
                 value={form.area ?? ''}
                 onChange={(event) => set('area', event.target.value.trim() || null)}
                 className={inputClassName}
               />
+              <datalist id='event-area-options'>
+                {divisionOptions.filter((o) => o.value).map((o) => (
+                  <option key={o.value} value={o.label.en}>{o.label.bn}</option>
+                ))}
+              </datalist>
             </div>
             <div className='space-y-1.5'>
               <label htmlFor='event-religion' className={labelClassName}>
