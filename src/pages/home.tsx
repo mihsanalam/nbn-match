@@ -18,6 +18,7 @@ const copy = {
     heroTitle: 'জীবনসঙ্গী খুঁজে নিন',
     heroAccent: 'বিশ্বাসের সাথে',
     heroDescription: 'আপনার মূল্যবোধ, পছন্দ ও ভবিষ্যৎ স্বপ্নের সাথে মানানসই জীবনসঙ্গী খুঁজে পাওয়ার যাত্রা শুরু হোক NBN-এর সাথে।',
+    beforeRegisterNote: 'আগে নিচের বিষয়গুলো পড়ে নিন, তারপর রেজিস্ট্রেশন করুন।',
     watchVideos: 'ভিডিও দেখুন',
     heroNoteTitle: 'একটি অর্থবহ শুরু',
     heroNote: 'আপনার মতো করেই, আপনার সময়ে।',
@@ -98,6 +99,7 @@ const copy = {
     heroTitle: 'Find a life partner',
     heroAccent: 'with confidence',
     heroDescription: 'Begin your journey to find a life partner who aligns with your values, preferences, and hopes for the future—with NBN.',
+    beforeRegisterNote: 'Please read the details below before registering.',
     watchVideos: 'Watch videos',
     heroNoteTitle: 'A meaningful beginning',
     heroNote: 'At your pace, in your own way.',
@@ -289,7 +291,10 @@ export default function HomePage() {
           <span className="eyebrow">{text.brand}</span>
           <h1>{text.heroTitle} <span style={{ color: '#b6305d' }}>{text.heroAccent}</span></h1>
           <p>{text.heroDescription}</p>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 26 }}>
+          <p style={{ margin: '16px 0 0', color: '#8d2148', fontWeight: 600, fontSize: '0.9rem' }} data-testid="text-before-register">
+            {text.beforeRegisterNote}
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 18 }}>
             <Link className="button-primary" to="/register" data-testid="link-register-hero">{text.register} <ArrowRight size={17} /></Link>
             <a className="button-outline" href="#stories" data-testid="link-watch-stories"><Play size={15} /> {text.watchVideos}</a>
           </div>
