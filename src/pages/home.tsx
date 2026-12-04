@@ -294,14 +294,13 @@ export default function HomePage() {
             <a className="button-outline" href="#stories" data-testid="link-watch-stories"><Play size={15} /> {text.watchVideos}</a>
           </div>
         </div>
-        <div className="hero-visual"><img className="hero-photo" src="/images/wedding-couple.jpg" alt="বিয়ের সাজে এক দম্পতি একসঙ্গে দাঁড়িয়ে আছেন" draggable={false} fetchPriority="high" />
+        <div className="hero-visual"><img className="hero-photo" src="/images/nbn-promo.jpg" alt={text.promoAlt} style={{ objectFit: 'contain', background: '#fff' }} draggable={false} fetchPriority="high" />
           <div className="hero-note"><strong>{text.heroNoteTitle}</strong>{text.heroNote}</div>
         </div>
       </div></section>
       <section className="section" id="about"><div className="container-wide">
         <div className="about-grid">
-          {/* TODO: Replace /images/nbn-promo.jpg with a purdah-covered photo (no purdah-less photo). */}
-          <div className="about-photo-wrap"><img className="about-photo" src="/images/nbn-promo.jpg" alt={text.promoAlt} draggable={false} loading="lazy" /></div>
+          <div className="about-photo-wrap"><img className="about-photo" src="/images/nbn-logo.jpeg" alt={text.brand} style={{ objectFit: 'contain', background: '#fff' }} draggable={false} loading="lazy" /></div>
           <div className="about-copy"><span className="eyebrow">{text.aboutEyebrow}</span><h2 style={{ fontSize: 'clamp(2rem,3.4vw,3rem)', lineHeight: 1.3, color: '#542237' }}>{text.aboutTitle}</h2>
             <p>{text.aboutP1}</p>
             <p>{text.aboutP2}</p>
