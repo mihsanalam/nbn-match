@@ -998,28 +998,37 @@ function RegistrationForm() {
                 <small style={{ color: '#75616a' }}>{text.privateBucketNote}</small>
               </div>
 
-              {(() => {
+              {selectedEvent && (() => {
                 const charges: Array<{ label: string; amount: number }> = [];
-                if (values.videoCallOverseas === 'yes' && selectedEvent?.extra_guardian_charge) {
-                  charges.push({ label: text.overseasChargeLabel, amount: selectedEvent.extra_guardian_charge });
+                if (values.videoCallOverseas === 'yes' && selectedEvent.overseas_fee > 0) {
+                  charges.push({ label: text.overseasChargeLabel, amount: selectedEvent.overseas_fee });
                 }
-                if (memberMode && selectedEvent?.extra_guardian_charge) {
-                  charges.push({ label: text.additionalMemberChargeLabel, amount: selectedEvent.extra_guardian_charge });
+                if (memberMode && selectedEvent.additional_member_fee > 0) {
+                  charges.push({ label: text.additionalMemberChargeLabel, amount: selectedEvent.additional_member_fee });
                 }
-                if (charges.length === 0) return null;
-                const total = charges.reduce((sum, c) => sum + c.amount, 0);
+                const basePrice = hasDiscount ? selectedEvent.discount_price : selectedEvent.price;
+                const extraTotal = charges.reduce((sum, c) => sum + c.amount, 0);
+                const grandTotal = basePrice + extraTotal;
                 return (
                   <div style={{ marginTop: 20, padding: 14, background: '#fffaf7', borderRadius: 9, border: '1px solid #e8d9c8' }}>
-                    <div style={{ fontWeight: 700, color: '#5d3c49', marginBottom: 8 }}>{text.extraChargeLabel}</div>
-                    {charges.map(c => (
-                      <div key={c.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#452b36', marginBottom: 4 }}>
-                        <span>{c.label}</span>
-                        <span>{c.amount}</span>
-                      </div>
-                    ))}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#452b36', marginBottom: 4 }}>
+                      <span>{text.priceLabel}</span>
+                      <span>৳ {basePrice}</span>
+                    </div>
+                    {charges.length > 0 && (
+                      <>
+                        <div style={{ fontWeight: 700, color: '#5d3c49', margin: '10px 0 6px' }}>{text.extraChargeLabel}</div>
+                        {charges.map(c => (
+                          <div key={c.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#452b36', marginBottom: 4 }}>
+                            <span>{c.label}</span>
+                            <span>{c.amount}</span>
+                          </div>
+                        ))}
+                      </>
+                    )}
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#a82450', fontSize: '0.95rem', marginTop: 6, borderTop: '1px solid #e8d9c8', paddingTop: 6 }}>
-                      <span>{text.totalExtraChargeLabel}</span>
-                      <span>{total}</span>
+                      <span>{text.amountToPayLabel}</span>
+                      <span>৳ {grandTotal}</span>
                     </div>
                   </div>
                 );
