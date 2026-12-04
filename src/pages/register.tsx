@@ -470,7 +470,9 @@ function RegistrationForm() {
         guardian_phone: values.guardianPhone || null,
         guardian_age: values.guardianAge ? Number(values.guardianAge) : null,
         guardian_relation: values.guardianRelation || null,
-        guardian_charge: (values.videoCallOverseas === 'yes' || memberMode) ? selectedEvent?.extra_guardian_charge ?? 0 : 0,
+        guardian_charge:
+          (values.videoCallOverseas === 'yes' ? selectedEvent?.overseas_fee ?? 0 : 0) +
+          (memberMode ? selectedEvent?.additional_member_fee ?? 0 : 0),
         father_phone: values.fatherPhone || null,
         mother_phone: values.motherPhone || null,
         form_data: {
@@ -615,8 +617,8 @@ function RegistrationForm() {
                 {selectedEvent.area && (
                   <span style={{ marginLeft: 16, color: '#75616a' }}><strong style={{ color: '#5d3446' }}>{text.areaLabel}:</strong> {selectedEvent.area}</span>
                 )}
-                {values.videoCallOverseas === 'yes' && selectedEvent.extra_guardian_charge && (
-                  <span style={{ marginLeft: 12, color: '#2e7d5b' }}>{text.overseasFeeLabel} {selectedEvent.extra_guardian_charge}</span>
+                {values.videoCallOverseas === 'yes' && selectedEvent.overseas_fee > 0 && (
+                  <span style={{ marginLeft: 12, color: '#2e7d5b' }}>{text.overseasFeeLabel} {selectedEvent.overseas_fee}</span>
                 )}
                 {selectedEvent.age_range && (
                   <span style={{ marginLeft: 12, color: '#75616a' }}>{text.ageRangeLabel}: <strong style={{ color: '#5d3446' }}>{selectedEvent.age_range}</strong></span>

@@ -30,6 +30,8 @@ export type OpenEvent = {
   religion: string | null;
   shift: string | null;
   extra_guardian_charge: number;
+  overseas_fee: number;
+  additional_member_fee: number;
   friend_requests_enabled: boolean;
   men_registered: number;
   women_registered: number;
