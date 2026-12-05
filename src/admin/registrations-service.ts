@@ -117,19 +117,6 @@ export async function banRegistration(regId: string, reason?: string): Promise<A
   return { success: true, registration: data as RegistrationRow };
 }
 
-/** Soft-delete — sets deleted_at so the participant count drops by 1. */
-export async function deleteRegistration(regId: string, reason?: string): Promise<ActionResult> {
-  const { data, error } = await supabase
-    .from('registrations')
-    .update({ status: 'deleted', deleted_at: new Date().toISOString(), admin_note: reason || null })
-    .eq('id', regId)
-    .select()
-    .single();
-  if (error) throw error;
-  await logAudit(regId, 'delete', reason);
-  return { success: true, registration: data as RegistrationRow };
-}
-
 export interface RegistrationPatch {
   candidate_code?: string | null;
   gender?: string;
@@ -162,6 +149,80 @@ export async function updateRegistration(regId: string, patch: RegistrationPatch
   if (error) throw error;
   await logAudit(regId, 'edit', 'Candidate data edited');
   return { success: true, registration: data as RegistrationRow };
+}
+
+/** Best-effort removal of a registration's private files from storage. */
+async function removeRegistrationFiles(paths: Array<string | null | undefined>): Promise<void> {
+  const files = paths.filter((path): path is string => typeof path === 'string' && path.length > 0);
+  if (files.length === 0) return;
+  try {
+    await supabase.storage.from('registration-files').remove(files);
+  } catch {
+    // The database metadata is still cleared below; an orphaned file can be
+    // removed manually later.
+  }
+}
+
+/**
+ * A5 — hard-delete the candidate's information while keeping the audit trail.
+ *
+ * Clears every personal field (form_data, phone, transaction, guardian and
+ * parent phones, photo/ID paths), deletes the uploaded files, nulls the
+ * candidate code and marks the row deleted so the participant slot is freed
+ * and the same person can register again.
+ */
+export async function purgeRegistration(regId: string, reason?: string): Promise<ActionResult> {
+  const { data: current, error: fetchError } = await supabase
+    .from('registrations')
+    .select('photo_path, id_card_path, accompanying_nid_path')
+    .eq('id', regId)
+    .maybeSingle();
+  if (fetchError) throw fetchError;
+
+  const files = (current ?? {}) as {
+    photo_path?: string | null;
+    id_card_path?: string | null;
+    accompanying_nid_path?: string | null;
+  };
+  await removeRegistrationFiles([files.photo_path, files.id_card_path, files.accompanying_nid_path]);
+
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data, error } = await supabase
+    .from('registrations')
+    .update({
+      status: 'deleted',
+      deleted_at: new Date().toISOString(),
+      deleted_reason: reason || null,
+      deleted_by: user?.id ?? null,
+      form_data: {},
+      phone: null,
+      photo_path: null,
+      id_card_path: null,
+      accompanying_nid_path: null,
+      transaction_id: null,
+      sender_number: null,
+      payment_method: null,
+      guardian_name: null,
+      guardian_phone: null,
+      guardian_age: null,
+      guardian_relation: null,
+      guardian_charge: 0,
+      father_phone: null,
+      mother_phone: null,
+      candidate_code: null,
+      admin_note: reason || null,
+    })
+    .eq('id', regId)
+    .select()
+    .single();
+  if (error) throw error;
+  await logAudit(regId, 'purge', reason);
+  return { success: true, registration: data as RegistrationRow };
+}
+
+/** Delete now purges the candidate's data and files. */
+export async function deleteRegistration(regId: string, reason?: string): Promise<ActionResult> {
+  return purgeRegistration(regId, reason);
 }
 
 export async function editRegistrationNote(regId: string, note: string): Promise<ActionResult> {

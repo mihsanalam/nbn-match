@@ -82,7 +82,7 @@ const ACTIONS: Record<ActionKey, ActionConfig> = {
     label: 'Delete',
     needsReason: true,
     reasonLabel: 'Reason for deletion',
-    confirmText: (n) => `Delete registration for ${n}? Their slot WILL be freed (−1 participant).`,
+    confirmText: (n) => `Delete ${n}? Their form data, phone, and files will be permanently cleared and their slot will be freed (−1 participant).`,
     allowed: ['pending', 'approved', 'rejected', 'banned'],
     overflow: true,
   },
