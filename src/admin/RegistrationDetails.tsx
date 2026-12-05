@@ -245,6 +245,7 @@ interface RegistrationDetailsProps {
   open: boolean;
   onClose: () => void;
   onAction?: (action: ActionKey) => void;
+  onEdit?: () => void;
   onNoteUpdated?: (note: string) => void;
   eventCode?: string;
 }
@@ -254,6 +255,7 @@ export function RegistrationDetails({
   open,
   onClose,
   onAction,
+  onEdit,
   onNoteUpdated,
   eventCode = 'export',
 }: RegistrationDetailsProps) {
@@ -387,6 +389,15 @@ export function RegistrationDetails({
                   Reject
                 </button>
               </>
+            )}
+            {onEdit && registration.status !== 'deleted' && (
+              <button
+                type='button'
+                onClick={onEdit}
+                className='rounded-lg border border-border bg-card px-3.5 py-1.5 text-xs font-semibold hover:bg-muted'
+              >
+                Edit Data
+              </button>
             )}
           </div>
 

@@ -27,6 +27,9 @@ export function friendlyRegError(error: unknown): string {
   const message =
     error instanceof Error ? error.message : typeof error === 'string' ? error : 'Unknown error';
   if (/immutable once/i.test(message)) return 'This registration cannot be changed once processed.';
+  if (/candidate_code/i.test(message) && /duplicate|already exists/i.test(message)) {
+    return 'This candidate ID number is already used for this event.';
+  }
   if (/duplicate key|already exists/i.test(message)) return 'A registration with this transaction ID already exists.';
   return message;
 }
@@ -124,6 +127,40 @@ export async function deleteRegistration(regId: string, reason?: string): Promis
     .single();
   if (error) throw error;
   await logAudit(regId, 'delete', reason);
+  return { success: true, registration: data as RegistrationRow };
+}
+
+export interface RegistrationPatch {
+  candidate_code?: string | null;
+  gender?: string;
+  phone?: string | null;
+  father_phone?: string | null;
+  mother_phone?: string | null;
+  guardian_name?: string | null;
+  guardian_phone?: string | null;
+  guardian_age?: number | null;
+  guardian_relation?: string | null;
+  transaction_id?: string | null;
+  sender_number?: string | null;
+  payment_method?: string | null;
+  admin_note?: string | null;
+  form_data: Record<string, unknown>;
+}
+
+/**
+ * A4 — save the full candidate record (all form data plus the candidate ID
+ * number). Column values are kept in sync with the editable form data so
+ * candidate links, filters, and CSV exports stay correct.
+ */
+export async function updateRegistration(regId: string, patch: RegistrationPatch): Promise<ActionResult> {
+  const { data, error } = await supabase
+    .from('registrations')
+    .update(patch)
+    .eq('id', regId)
+    .select()
+    .single();
+  if (error) throw error;
+  await logAudit(regId, 'edit', 'Candidate data edited');
   return { success: true, registration: data as RegistrationRow };
 }
 

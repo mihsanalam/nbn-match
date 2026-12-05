@@ -14,6 +14,7 @@ import {
 import { listEvents } from './events-service';
 import type { AdminEvent } from './events-service';
 import { RegistrationDetails } from './RegistrationDetails';
+import { RegistrationEdit } from './RegistrationEdit';
 import { exportAllFull } from './export-csv';
 import { filterRegistrationRows } from './registration-filters';
 
@@ -377,6 +378,7 @@ export default function RegistrationsManager() {
   const [sortColumn, setSortColumn] = useState<SortColumn>('date');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [detailReg, setDetailReg] = useState<RegistrationRow | null>(null);
+  const [editReg, setEditReg] = useState<RegistrationRow | null>(null);
   const [loading, setLoading]   = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [modal, setModal]       = useState<{ reg: RegistrationRow; action: ActionKey } | null>(null);
@@ -922,10 +924,33 @@ export default function RegistrationsManager() {
             open
             onClose={() => setDetailReg(null)}
             onAction={(action) => { setDetailReg(null); setModal({ reg: detailReg, action }); }}
+            onEdit={() => { setDetailReg(null); setEditReg(detailReg); }}
             onNoteUpdated={(note) => {
               setAllRows((prev) => prev.map((r) => r.id === detailReg.id ? { ...r, admin_note: note } : r));
             }}
             eventCode={selectedEvent ? (events.find((e) => e.id === selectedEvent)?.event_code ?? 'export') : 'export'}
+          />
+        )}
+
+        {/* Edit Modal */}
+        {editReg && (
+          <RegistrationEdit
+            key={editReg.id}
+            registration={editReg}
+            open
+            onClose={() => setEditReg(null)}
+            onSaved={(updated) => {
+              const fd = updated.form_data as Record<string, unknown> | undefined;
+              const participant_name =
+                typeof fd?.fullName === 'string' && fd.fullName ? fd.fullName
+                : typeof fd?.memberName === 'string' && fd.memberName ? fd.memberName
+                : updated.participant_name;
+              const next = { ...updated, participant_name };
+              setAllRows((previous) => previous.map((row) => (row.id === next.id ? next : row)));
+              setDetailReg((previous) => (previous && previous.id === next.id ? next : previous));
+              setEditReg(null);
+              showToast('Registration updated.', true);
+            }}
           />
         )}
 
