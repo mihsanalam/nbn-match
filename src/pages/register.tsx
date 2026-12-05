@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, FileText, Heart } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { useLanguage, type Language } from '@/lib/language';
-import { isPhoneLengthValid } from '@/lib/candidate-phone';
+import { isPhoneLengthValid, normalizePhoneForStorage } from '@/lib/candidate-phone';
 import {
   memberFields,
   normalizeDivision,
@@ -221,12 +221,6 @@ function calcAge(birthDate: string): number | null {
   const m = today.getMonth() - dob.getMonth();
   if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
   return age;
-}
-
-function normalizePhoneForStorage(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const digits = value.replace(/\D/g, '');
-  return digits || null;
 }
 
 function RegistrationForm() {

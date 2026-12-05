@@ -63,3 +63,14 @@ export function phonesMatch(first: string | null | undefined, second: string | n
   const b = normalizedPhoneForMatch(second);
   return a !== null && b !== null && a === b;
 }
+
+/**
+ * Store only the digits of a phone number, or null when there are none.
+ * Candidate links compare against this column, so keep it consistent with
+ * the value written during registration.
+ */
+export function normalizePhoneForStorage(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const digits = value.replace(/\D/g, '');
+  return digits || null;
+}
