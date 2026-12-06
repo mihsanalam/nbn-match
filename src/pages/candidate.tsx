@@ -1207,6 +1207,8 @@ import {
   isPhoneLengthValid,
   normalizePhoneDigits,
 } from '../lib/candidate-phone';
+import { sanitizeTelInput } from '../lib/field-input';
+import { buildProfileCard } from '../lib/profile-card';
 
 const SESSION_KEY = 'nbn_candidate_session_token';
 const LINK_KEY = 'nbn_candidate_link_token';
@@ -1235,7 +1237,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   already_sent: 'You have already sent a request to this candidate.',
   limit_full: 'You have used all your requests for this link.',
   sent_limit_full: 'You have used all your requests for this link.',
-  accepted_limit_full: 'You have reached the maximum of 4 accepted requests.',
+  accepted_limit_full: 'You have reached the maximum of 4 accepted meetings.',
+  receiver_limit_full: 'This candidate has received the maximum number of requests.',
+  receiver_locked: 'This candidate has already confirmed the maximum number of meetings.',
   friend_requests_disabled: 'Friend requests are not enabled for this event.',
   not_found: 'That request could not be found.',
   network_error: 'Connection problem. Please check your internet and try again.',
@@ -1285,7 +1289,9 @@ async function callCandidateFunction<T>(fn: string, body: Record<string, unknown
 }
 
 type ProfileItem = {
+  serial?: number;
   candidate_code: string;
+  event_code?: string | null;
   photo_path?: string | null;
   photo_url?: string | null;
   profile?: Record<string, unknown>;
@@ -1334,6 +1340,9 @@ type CandidateMyRequestsResponse = {
   accepted_items: AcceptedItem[];
   accepted_count: number;
   max_accepted: number;
+  received_count?: number;
+  max_received?: number;
+  locked?: boolean;
   closes_at: string;
   server_now: string;
 };
@@ -1343,6 +1352,9 @@ type CandidateActionResponse = {
   requests_used: number;
   max_requests: number;
   accepted_count?: number;
+  max_accepted?: number;
+  locked?: boolean;
+  auto_cancelled?: number;
   ready_for_event?: boolean;
 };
 
@@ -1797,7 +1809,7 @@ function CandidatePage() {
                     maxLength={20}
                     value={phone}
                     onChange={event => {
-                      setPhone(event.target.value);
+                      setPhone(sanitizeTelInput(event.target.value));
                       if (error) setError(null);
                     }}
                     placeholder='e.g. 01712345678'
@@ -1925,16 +1937,9 @@ function CandidatePage() {
             const key = profile.candidate_code;
             const isBusy = !!actioning[key];
             const canSend = !requested && !isAccepted && !hasReachedLimit;
-            const profileDetails = profile.profile ? Object.entries(profile.profile) : [];
-            
-            // Extract name and education
-            const name = profileDetails.find(([label]) => label.toLowerCase().includes('name'))?.[1] as string | undefined;
-            const education = profileDetails.find(([label]) => label.toLowerCase().includes('education'))?.[1] as string | undefined;
-            
-            const compactDetails = profileDetails.filter(([label]) => {
-              const key = label.toLowerCase();
-              return !['phone', 'email', 'guardian', 'address', 'nid', 'id', 'full name', 'name', 'education'].includes(key);
-            }).slice(0, 3);
+            const card = buildProfileCard(profile);
+            const name = card.name;
+            const rows = card.rows;
 
             return (
               <article 
@@ -1966,7 +1971,13 @@ function CandidatePage() {
                 <div style={styles.profileBody}>
                   <div style={styles.profileHeader}>
                     <div style={styles.codeWrap}>
-                      <div style={styles.code}>{profile.candidate_code}</div>
+                      <div style={styles.profileMeta}>
+                        <span style={styles.metaPill}>SL {card.serial ?? '—'}</span>
+                        {card.eventCode && (
+                          <span style={styles.metaPill}>Event ID {card.eventCode}</span>
+                        )}
+                      </div>
+                      <div style={{ ...styles.code, marginTop: 6 }}>{profile.candidate_code}</div>
                       {isAccepted ? (
                         <span style={styles.acceptedChip}>Accepted</span>
                       ) : requested ? (
@@ -1982,25 +1993,18 @@ function CandidatePage() {
                     </div>
                   )}
 
-                  {education && (
-                    <div style={styles.eduField}>
-                      <span style={styles.eduLabel}>Education:</span>
-                      <span style={styles.eduValue}>{String(education)}</span>
-                    </div>
-                  )}
-
-                  {compactDetails.length > 0 && (
+                  {rows.length > 0 && (
                     <div style={styles.profileFields}>
-                      {compactDetails.map(([label, value]) => (
-                        <div key={`${key}-${label}`} style={styles.profileLine}>
-                          <span style={styles.profileLabel}>{label}:</span>
-                          <span style={styles.profileValue}>{String(value ?? '—')}</span>
+                      {rows.map((row) => (
+                        <div key={`${key}-${row.label}`} style={styles.profileLine}>
+                          <span style={styles.profileLabel}>{row.label}:</span>
+                          <span style={styles.profileValue}>{row.value}</span>
                         </div>
                       ))}
                     </div>
                   )}
 
-                  {!name && !education && compactDetails.length === 0 && (
+                  {!name && rows.length === 0 && (
                     <p style={styles.mutedText}>Profile details not available.</p>
                   )}
 
