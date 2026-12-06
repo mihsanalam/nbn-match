@@ -4,9 +4,11 @@ import { ArrowLeft, ArrowRight, Check, FileText, Heart } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { useLanguage, type Language } from '@/lib/language';
 import { isPhoneLengthValid, normalizePhoneForStorage } from '@/lib/candidate-phone';
+import { sanitizeFieldValue, sanitizeTelInput } from '@/lib/field-input';
 import {
   memberFields,
   normalizeDivision,
+  optionalAtSubmit,
   registrationLabels,
   registrationSections,
   requiredByStep,
@@ -36,6 +38,7 @@ type Values = Record<string, string>;
 // or occasionally as image/pjpeg. Accept both, plus png and pdf.
 const ACCEPTED_TYPES = ['image/jpeg', 'image/pjpeg', 'image/png', 'application/pdf'];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const OPTIONAL_AT_SUBMIT = new Set<string>(optionalAtSubmit);
 
 function wordCount(text: string): number {
   if (!text?.trim()) return 0;
@@ -105,9 +108,10 @@ function Field({
         <input
           id={id}
           type={field.type || 'text'}
+          inputMode={field.inputMode ?? (field.type === 'tel' ? 'tel' : undefined)}
           value={value || ''}
           placeholder={field.placeholder?.[language]}
-          onChange={e => onChange(name, e.target.value)}
+          onChange={e => onChange(name, sanitizeFieldValue(field, e.target.value))}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
           data-testid={`input-${idPrefix}${field.name}`}
@@ -325,14 +329,12 @@ function RegistrationForm() {
     });
 
     if (checkAll) {
-      // Full validation on submit: every field is required EXCEPT the 3 exceptions:
-      // (1) Add Member Details section (memberName, memberRelation, memberPhone — conditional on family mode),
-      // (2) Additional member's ID card upload (conditional on family mode),
-      // (3) Girls' hijab/niqab question (wearNiqabHijab — conditional on woman gender).
-      const requiredExceptions = new Set(['wearNiqabHijab', 'memberName', 'memberRelation', 'memberPhone']);
+      // Full validation on submit: every field is required except the C5
+      // exemptions (Add Member section, additional-member ID card, present
+      // address, women's hijab/niqab, and conditionally-hidden health box).
       for (const section of registrationSections) {
         for (const field of section.fields) {
-          if (requiredExceptions.has(field.name)) continue;
+          if (OPTIONAL_AT_SUBMIT.has(field.name)) continue;
           const val = values[field.name];
           if (!val?.trim()) setFieldError(field.name, text.requiredError);
         }
@@ -683,7 +685,7 @@ function RegistrationForm() {
           {step < 5 && (
             <div className="form-grid">
               {section.fields
-                .filter(f => !['presentHouseRoad','presentThana','presentDivision','permanentVillage','permanentThana','permanentDivision'].includes(f.name))
+                .filter(f => !['presentHouseRoad','presentThana','presentDivision','permanentVillage','permanentThana'].includes(f.name))
                 .map(field => {
                   // Only show health conditions textarea when committed to fitness is No
                   if (field.name === 'healthConditions' && values.committedToFitness !== 'no') {
@@ -727,7 +729,7 @@ function RegistrationForm() {
               </div>
               <h3 style={{ color: '#5d3446', margin: '24px 0 8px', fontSize: '1rem', fontWeight: 700 }}>{text.permanentAddressHeading}</h3>
               <div className="form-grid">
-                {['permanentVillage','permanentThana','permanentDivision'].map(name => {
+                {['permanentVillage','permanentThana'].map(name => {
                   const field = section.fields.find(f => f.name === name);
                   if (!field) return null;
                   return (
@@ -958,7 +960,7 @@ function RegistrationForm() {
                     type="tel"
                     value={senderNumber}
                     onChange={e => {
-                      setSenderNumber(e.target.value);
+                      setSenderNumber(sanitizeTelInput(e.target.value));
                       setErrors(old => (old.senderNumber ? { ...old, senderNumber: '' } : old));
                     }}
                     placeholder={isBank ? text.accountNumberPlaceholder : text.senderNumberPlaceholder}
