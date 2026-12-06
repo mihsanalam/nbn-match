@@ -12,6 +12,10 @@ export type RegistrationFieldDefinition = {
   placeholder?: LocaleText;
   badge?: string;
   maxWords?: number;
+  /** Soft keyboard hint; 'numeric' fields reject letters as they are typed. */
+  inputMode?: 'numeric' | 'tel';
+  /** Extra non-digit characters a numeric field may contain (marks, commas, dashes). */
+  allowChars?: string;
 };
 
 const text = (bn: string, en: string): LocaleText => ({ bn, en });
@@ -78,9 +82,9 @@ export const registrationSections: {
       { name: 'religion', label: text('ধর্ম', 'Religion'), required: true, placeholder: text('যেমন: ইসলাম(সুন্নী)', 'e.g. Islam(Sunni)') },
       { name: 'nationality', label: text('জাতীয়তা', 'Nationality'), required: true, placeholder: text('যেমন: বাংলাদেশী', 'e.g. Bangladeshi') },
       { name: 'skinColor', label: text('চামড়ার রং', 'Skin Color'), type: 'select', options: [selectPrompt, option('light-fair', 'খুব ফর্সা', 'Very Fair'), option('fair', 'ফর্সা', 'Fair'), option('medium', 'মধ্যম বর্ণ', 'Medium'), option('wheatish', 'গমবর্ণ', 'Wheatish'), option('dark', 'শ্যামলা', 'Dark')] },
+      { name: 'height', label: text('উচ্চতা', 'Height'), inputMode: 'numeric', allowChars: "'\"′″", placeholder: text('যেমন: ৫′৭″', 'e.g. 5\'7"') },
+      { name: 'weight', label: text('ওজন (কেজি)', 'Weight (kg)'), inputMode: 'numeric', allowChars: '.', placeholder: text('যেমন: ৭০', 'e.g. 70') },
       { name: 'maritalStatus', label: text('বিবাহের অবস্থান', 'Marital Status'), type: 'select', options: [selectPrompt, option('never-married', 'কখনো বিয়ে করেননি', 'Never Married'), option('married', 'বিবাহিত', 'Married'), option('divorced', 'বিচ্ছেদ', 'Divorced'), option('widowed', 'বিধবা / বিধুর', 'Widowed')] },
-      { name: 'height', label: text('উচ্চতা', 'Height'), placeholder: text('যেমন: ৫′৭″', 'e.g. 5\'7"') },
-      { name: 'weight', label: text('ওজন (কেজি)', 'Weight (kg)'), placeholder: text('যেমন: ৭০', 'e.g. 70') },
       { name: 'children', label: text('সন্তান', 'Children'), type: 'select', options: [selectPrompt, option('none', 'কোনো নেই', 'None'), option('one', '১ জন', '1'), option('two', '২ জন', '2'), option('three', '৩ জন', '3'), option('four-plus', '৪ বা তার বেশি', '4+')] },
       { name: 'lastEducationLevel', label: text('শেষ শিক্ষাগত যোগ্যতা', 'Last Education Level'), type: 'select', options: [selectPrompt, option('phd', 'পিএইচডি', 'PhD'), option('masters', 'মাস্টার্স', "Master's"), option('bachelors', 'ব্যাচেলর্স', "Bachelor's"), option('hsc', 'এইচএসসি', 'HSC / Intermediate'), option('ssc', 'এসএসসি', 'SSC / Secondary'), option('other', 'অন্যান্য', 'Other')] },
       { name: 'educationInstituteName', label: text('শিক্ষা প্রতিষ্ঠানের নাম', 'Education Institute Name'), placeholder: text('যেমন: ঢাকা বিশ্ববিদ্যালয়', 'e.g. University of Dhaka') },
@@ -88,16 +92,15 @@ export const registrationSections: {
       { name: 'email', label: text('ইমেইল', 'Email'), type: 'email', badge: 'PRIVATE', placeholder: text('আপনার ইমেইল ঠিকানা', 'Your email address') },
       { name: 'country', label: text('দেশ', 'Country'), required: true, placeholder: text('দেশের নাম', 'Country name') },
       { name: 'city', label: text('হোম ডিভিশন', 'Home Division'), required: true, type: 'select', options: divisionOptions },
+      { name: 'profession', label: text('পেশা', 'Profession') },
+      { name: 'monthlySalary', label: text('মাসিক আয়', 'Monthly Salary / Income'), inputMode: 'numeric', allowChars: ',.', badge: 'PRIVATE', placeholder: text('যেমন: ৫০,০০০', 'e.g. 50,000') },
+      { name: 'workInstituteName', label: text('কামের প্রতিষ্ঠানের নাম', 'Work Institute Name'), badge: 'PRIVATE', placeholder: text('যেমন: গুগল বা ফ্রিল্যান্স', 'e.g. Google or Freelance') },
+      { name: 'workStationCategory', label: text('কামের স্টেশন ক্যাটাগরি', 'Work Station Category'), placeholder: text('যেমন: হাসপাতাল, ব্যাংক', 'e.g. Hospital, Bank') },
       { name: 'presentHouseRoad',  label: text('বাড়ি / রাস্তা', 'House / Road'), badge: 'PRIVATE', placeholder: text('বাড়ি নম্বর ও রাস্তার নাম', 'House no. and road name') },
       { name: 'presentThana',      label: text('থানা / উপজেলা', 'Thana / Upazila'), badge: 'PRIVATE', placeholder: text('থানার নাম', 'Thana name') },
       { name: 'presentDivision',   label: text('বিভাগ', 'Division'), type: 'select', options: divisionOptions },
       { name: 'permanentVillage',  label: text('গ্রাম', 'Village'), badge: 'PRIVATE', placeholder: text('গ্রামের নাম', 'Village name') },
       { name: 'permanentThana',    label: text('থানা / উপজেলা', 'Thana / Upazila'), badge: 'PRIVATE', placeholder: text('থানার নাম', 'Thana name') },
-      { name: 'permanentDivision', label: text('বিভাগ', 'Division'), type: 'select', options: divisionOptions },
-      { name: 'profession', label: text('পেশা', 'Profession') },
-      { name: 'monthlySalary', label: text('মাসিক আয়', 'Monthly Salary / Income'), badge: 'PRIVATE', placeholder: text('যেমন: ৫০,০০০', 'e.g. 50,000') },
-      { name: 'workInstituteName', label: text('কামের প্রতিষ্ঠানের নাম', 'Work Institute Name'), badge: 'PRIVATE', placeholder: text('যেমন: গুগল বা ফ্রিল্যান্স', 'e.g. Google or Freelance') },
-      { name: 'workStationCategory', label: text('কামের স্টেশন ক্যাটাগরি', 'Work Station Category'), placeholder: text('যেমন: হাসপাতাল, ব্যাংক', 'e.g. Hospital, Bank') },
     ],
   },
   {
@@ -120,7 +123,7 @@ export const registrationSections: {
     title: text('পছন্দ ও জীবনধারা', 'Preferences & lifestyle'),
     subtitle: text('আপনার অগ্রাধিকারগুলো সম্পর্কে জানান।', 'Tell us what matters to you.'),
     fields: [
-      { name: 'preferredAge', label: text('পছন্দের বয়সসীমা', 'Preferred age range'), required: true, placeholder: text('যেমন: ২৫–৩২', 'e.g. 25–32') },
+      { name: 'preferredAge', label: text('পছন্দের বয়সসীমা', 'Preferred age range'), required: true, inputMode: 'numeric', allowChars: '-–. ', placeholder: text('যেমন: ২৫–৩২', 'e.g. 25–32') },
       { name: 'preferredLocation', label: text('পছন্দের অবস্থান', 'Preferred location') },
       { name: 'educationPreference', label: text('শিক্ষাগত পছন্দ', 'Education preference') },
       { name: 'occupationPreference', label: text('পেশাগত পছন্দ', 'Occupation preference') },
@@ -175,6 +178,25 @@ export const requiredByStep: Record<number, string[]> = {
   3: ['aboutSelf'],
   4: ['registeringFor'],
 };
+
+/**
+ * C5 — fields that stay optional on full submit. Client exceptions:
+ * (A) the whole Add Member section, (B) the additional member's ID card,
+ * (C) present-address options, and (D) the women-only hijab/niqab question.
+ * `healthConditions` is also optional here because it is only rendered when
+ * "Committed to Fitness?" is answered "no".
+ * Everything else must be submitted.
+ */
+export const optionalAtSubmit = [
+  'wearNiqabHijab',
+  'memberName',
+  'memberRelation',
+  'memberPhone',
+  'presentHouseRoad',
+  'presentThana',
+  'presentDivision',
+  'healthConditions',
+] as const;
 
 export const registrationLabels = {
   bn: {
