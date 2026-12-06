@@ -7,6 +7,7 @@ import {
 } from '@/lib/registration-copy';
 import { useLanguage, type Language } from '@/lib/language';
 import { normalizePhoneForStorage } from '@/lib/candidate-phone';
+import { fieldInputMode, sanitizeFieldValue } from '@/lib/field-input';
 import {
   friendlyRegError,
   updateRegistration,
@@ -69,8 +70,9 @@ function FieldInput({
             : field.type === 'date' ? 'date'
             : 'text'
           }
+          inputMode={fieldInputMode(field)}
           value={value}
-          onChange={(event) => onChange(field.name, event.target.value)}
+          onChange={(event) => onChange(field.name, sanitizeFieldValue(field, event.target.value))}
         />
       )}
     </label>
