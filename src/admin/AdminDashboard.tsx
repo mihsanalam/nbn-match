@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAdminAuth } from './auth/AdminAuthContext';
 import { EventsManager } from './EventsManager';
 import CandidateLinksPanel from './CandidateLinksPanel';
+import VolunteersPanel from './VolunteersPanel';
 import { listEvents } from './events-service';
 
 /**
@@ -201,6 +202,16 @@ export default function AdminDashboard() {
         ) : (
           <p className='text-sm text-muted-foreground'>Create an event before generating candidate links.</p>
         )}
+        </section>
+        <section className='space-y-3'>
+          {selectedEventId ? (
+            <VolunteersPanel
+              eventId={selectedEventId}
+              eventLabel={selectedEvent ? `${selectedEvent.event_code}${selectedEvent.date ? ` · ${selectedEvent.date}` : ''}` : 'selected event'}
+            />
+          ) : (
+            <p className='text-sm text-muted-foreground'>Create an event before managing volunteers and stalls.</p>
+          )}
         </section>
       </main>
     </div>

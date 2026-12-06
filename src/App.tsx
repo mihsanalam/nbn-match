@@ -21,6 +21,7 @@ const AdminPage = lazy(() => import('@/admin/AdminPage'));
 const AdminDashboard = lazy(() => import('@/admin/AdminDashboard'));
 const RegistrationsManager = lazy(() => import('@/admin/RegistrationsManager'));
 const CandidatePage = lazy(() => import('@/pages/candidate'));
+const VolunteerPage = lazy(() => import('@/pages/volunteer'));
 
 function Router() {
   const location = useLocation();
@@ -47,6 +48,8 @@ function Router() {
           <Route path='/terms' element={<TermsPage />} />
           <Route path='/v/:token' element={<CandidatePage />} />
           <Route path='/v' element={<CandidatePage />} />
+          <Route path='/volunteer/:token' element={<VolunteerPage />} />
+          <Route path='/volunteer' element={<VolunteerPage />} />
           {/* Admin path is a layout route: AdminPage hosts the auth guard and
               only renders <Outlet /> (the dashboard) once the guard passes. */}
           <Route path={adminPath} element={<AdminPage />}>
