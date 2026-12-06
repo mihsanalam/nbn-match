@@ -89,6 +89,8 @@ export function parseJsonBody(req: Request): Promise<JsonObject> {
 
 export const ERROR_HTTP_STATUS: Record<string, number> = {
   invalid_link: 404,
+  device_mismatch: 403,
+  device_invalid: 400,
   locked: 423,
   not_open: 403,
   closed: 410,
