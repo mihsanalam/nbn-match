@@ -4,6 +4,7 @@ import { User, FileText } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { useLanguage, type Language } from '@/lib/language';
 import { getOpenEvents } from '@/lib/registration-service';
+import { sanitizeTelInput } from '@/lib/field-input';
 
 type AddMemberValues = {
   registrationType: 'representative' | 'additional';
@@ -323,7 +324,7 @@ export default function AddMemberDetailsPage() {
                 <input
                   type="tel"
                   value={values.phone}
-                  onChange={e => update('phone', e.target.value)}
+                  onChange={e => update('phone', sanitizeTelInput(e.target.value))}
                   placeholder={text.phonePlaceholder}
                   aria-invalid={!!errors.phone}
                   style={inputStyle(phoneBorder)}
