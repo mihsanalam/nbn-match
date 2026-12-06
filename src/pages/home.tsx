@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Film, Play, X } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { useLanguage, type Language } from '@/lib/language';
@@ -65,6 +65,11 @@ const copy = {
     ctaTitle: 'নিজের পরিচয় দিয়ে শুরু করুন',
     ctaDescription: 'রেজিস্ট্রেশন ফর্মটি দেখে আপনার প্রোফাইলের তথ্য সাজিয়ে নিন।',
     viewForm: 'ফর্মটি দেখুন',
+    privateDetailsCta: 'ব্যক্তিগত তথ্য চাইতে এখানে ক্লিক করুন',
+    privateDialogTitle: 'ব্যক্তিগত তথ্যের অনুরোধ',
+    privateDialogText: 'Your application will be accepted if you have attended an NBN Event within the last 2 months and had an official meeting with the other candidate.',
+    privateDialogContinue: 'ফর্মে যান',
+    privateDialogCancel: 'বন্ধ করুন',
     faqEyebrow: 'সাধারণ জিজ্ঞাসা',
     faqTitle: 'জানার আগে জেনে নিন',
     faqDescription: 'রেজিস্ট্রেশন ও ইভেন্ট সম্পর্কে পাঠকদের সাধারণ জিজ্ঞাসার উত্তর।',
@@ -146,6 +151,11 @@ const copy = {
     ctaTitle: 'Start with your introduction',
     ctaDescription: 'Review the registration form and organize your profile information.',
     viewForm: 'View the form',
+    privateDetailsCta: 'Ask for private details',
+    privateDialogTitle: 'Request private details',
+    privateDialogText: 'Your application will be accepted if you have attended an NBN Event within the last 2 months and had an official meeting with the other candidate.',
+    privateDialogContinue: 'Continue to form',
+    privateDialogCancel: 'Close',
     faqEyebrow: 'Frequently asked questions',
     faqTitle: 'A few things to know',
     faqDescription: 'Answers to common questions about registration and the event.',
@@ -227,6 +237,41 @@ function VideoGallery() {
   </>;
 }
 
+function PrivateDetailsDialog({ open, onClose, onContinue, text }: {
+  open: boolean;
+  onClose: () => void;
+  onContinue: () => void;
+  text: Record<string, string>;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    stopLenis();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+      startLenis();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return <div className="video-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section className="video-dialog" role="dialog" aria-modal="true" aria-labelledby="private-details-dialog-title">
+      <button className="dialog-close" aria-label={text.privateDialogCancel} onClick={onClose}><X /></button>
+      <span className="eyebrow">NBN Match Making Event</span>
+      <h2 id="private-details-dialog-title">{text.privateDialogTitle}</h2>
+      <p style={{ lineHeight: 1.7 }}>{text.privateDialogText}</p>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 18 }}>
+        <button className="button-primary" type="button" onClick={onContinue} data-testid="button-private-details-continue">{text.privateDialogContinue}</button>
+        <button className="button-outline" type="button" onClick={onClose} data-testid="button-private-details-cancel">{text.privateDialogCancel}</button>
+      </div>
+    </section>
+  </div>;
+}
+
 function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
   const { language } = useLanguage();
@@ -273,6 +318,8 @@ function Footer() {
 export default function HomePage() {
   const { language } = useLanguage();
   const text = copy[language];
+  const navigate = useNavigate();
+  const [privateDialogOpen, setPrivateDialogOpen] = useState(false);
   useEffect(() => {
     document.title = language === 'bn'
       ? 'NBN Match Making Event | বিশ্বাসের সাথে জীবনসঙ্গী খুঁজুন'
@@ -338,12 +385,21 @@ export default function HomePage() {
       </div></section>
       <section className="section"><div className="container-wide"><div className="cta-band">
         <div><span className="eyebrow">{text.ctaEyebrow}</span><h2>{text.ctaTitle}</h2><p>{text.ctaDescription}</p></div>
-        <Link className="button-primary" to="/register" data-testid="link-register-cta">{text.viewForm} <ArrowRight size={17} /></Link>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <Link className="button-primary" to="/register" data-testid="link-register-cta">{text.viewForm} <ArrowRight size={17} /></Link>
+          <button className="button-outline" type="button" onClick={() => setPrivateDialogOpen(true)} data-testid="button-ask-private-details">{text.privateDetailsCta}</button>
+        </div>
       </div></div></section>
       <section className="section" id="faq" style={{ paddingTop: 45 }}><div className="container-wide">
         <div className="section-heading faq-heading"><span className="eyebrow">{text.faqEyebrow}</span><h2>{text.faqTitle}</h2><p>{text.faqDescription}</p></div><FAQ />
       </div></section>
     </main>
     <Footer />
+    <PrivateDetailsDialog
+      open={privateDialogOpen}
+      onClose={() => setPrivateDialogOpen(false)}
+      onContinue={() => { setPrivateDialogOpen(false); navigate('/request-private-details'); }}
+      text={text as unknown as Record<string, string>}
+    />
   </div>;
 }
