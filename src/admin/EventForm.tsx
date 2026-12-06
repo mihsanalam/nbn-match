@@ -50,6 +50,10 @@ export function EventForm({ editingCode, editingId, initial, onSaved, onCancel }
       setSaveError('Maximum participants must be zero (unlimited) or a non-negative even number.');
       return;
     }
+    if (form.discount_price > 0 && form.discount_price >= form.price) {
+      setSaveError('Discounted price must be lower than Price to show a discount. Set it to 0 for no discount.');
+      return;
+    }
     setSaving(true);
     setSaveError(null);
     try {
@@ -124,7 +128,7 @@ export function EventForm({ editingCode, editingId, initial, onSaved, onCancel }
             </div>
             <div className='space-y-1.5'>
               <label htmlFor='event-discount' className={labelClassName}>
-                Discount price
+                Discounted price (final price after discount)
               </label>
               <input
                 id='event-discount'
@@ -137,6 +141,15 @@ export function EventForm({ editingCode, editingId, initial, onSaved, onCancel }
                 onChange={(event) => set('discount_price', Number(event.target.value))}
                 className={inputClassName}
               />
+              <p className='text-xs text-muted-foreground'>
+                Set 0 for no discount. To show a discount it must be lower than Price.
+              </p>
+              {form.price > 0 && form.discount_price > 0 && form.discount_price < form.price ? (
+                <p className='text-xs font-medium text-emerald-600'>
+                  Shows as {Math.round((1 - form.discount_price / form.price) * 100)}% OFF — ৳
+                  {form.discount_price} instead of ৳{form.price}.
+                </p>
+              ) : null}
             </div>
             <div className='space-y-1.5'>
               <label htmlFor='event-max' className={labelClassName}>
