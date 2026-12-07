@@ -160,9 +160,12 @@ export const registrationSections: {
 ];
 
 export const memberFields: RegistrationFieldDefinition[] = [
-  { name: 'memberName', label: text('সদস্যের পূর্ণ নাম', 'Member’s full name') },
+  { name: 'memberName', label: text('সদস্যের পূর্ণ নাম', "Member's full name") },
+  { name: 'memberAge', label: text('সদস্যের বয়স', "Member's age"), inputMode: 'numeric' },
   { name: 'memberRelation', label: text('আপনার সাথে সম্পর্ক', 'Relationship to you') },
-  { name: 'memberPhone', label: text('সদস্যের যোগাযোগ নম্বর', 'Member’s contact number'), type: 'tel' },
+  { name: 'memberAddress', label: text('সদস্যের বর্তমান ঠিকানা', "Member's present address"), badge: 'PRIVATE' },
+  { name: 'memberPhone', label: text('সদস্যের যোগাযোগ নম্বর', "Member's contact number"), type: 'tel' },
+  { name: 'memberEmail', label: text('সদস্যের ইমেইল', "Member's email"), type: 'email', badge: 'PRIVATE' },
 ];
 
 export const siblingFields: RegistrationFieldDefinition[] = [
@@ -190,8 +193,11 @@ export const requiredByStep: Record<number, string[]> = {
 export const optionalAtSubmit = [
   'wearNiqabHijab',
   'memberName',
+  'memberAge',
   'memberRelation',
+  'memberAddress',
   'memberPhone',
+  'memberEmail',
   'presentHouseRoad',
   'presentThana',
   'presentDivision',
@@ -249,6 +255,8 @@ export const registrationLabels = {
     siblingCardLabel: 'ভাই/বোন',
     photoLabel: 'ছবি',
     idCardLabel: 'জাতীয় পরিচয়পত্র',
+    additionalMemberIdCardLabel: 'অতিরিক্ত সদস্যের আইডি কার্ড',
+    memberFeeNote: 'এই ফি আপনার মোট রেজিস্ট্রেশন ফি-এর সাথে যোগ হবে।',
     accompanyingNidLabel: 'সহযাত্রীর জাতীয় পরিচয়পত্র',
     paymentDetails: 'পেমেন্টের বিবরণ',
     paymentViaLabel: 'বিকাশ / নগদ / ডাচ-বাংলা নেক্সেসের মাধ্যমে পেমেন্ট',
@@ -347,6 +355,8 @@ export const registrationLabels = {
     siblingCardLabel: 'SIBLING',
     photoLabel: 'Photo',
     idCardLabel: 'ID Card',
+    additionalMemberIdCardLabel: "Additional Member's ID Card",
+    memberFeeNote: 'This fee will be added to your total registration fee.',
     accompanyingNidLabel: "Accompanying Person's NID",
     paymentDetails: 'Payment Details',
     paymentViaLabel: 'Payment via bKash / Nagad / DBBL Nexus',
