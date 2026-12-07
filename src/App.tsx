@@ -3,7 +3,6 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
 import HomePage from '@/pages/home';
 import RegisterPage from '@/pages/register';
-import AddMemberDetailsPage from '@/pages/add-member-details';
 import RequestPrivateDetailsPage from '@/pages/request-private-details';
 import TermsPage from '@/pages/terms';
 import { LanguageProvider } from '@/lib/language';
@@ -43,7 +42,6 @@ function Router() {
         <Routes>
           <Route path='/' element={<HomePage />} />
           <Route path='/register' element={<RegisterPage />} />
-          <Route path='/add-member-details' element={<AddMemberDetailsPage />} />
           <Route path='/request-private-details' element={<RequestPrivateDetailsPage />} />
           <Route path='/terms' element={<TermsPage />} />
           <Route path='/v/:token' element={<CandidatePage />} />
