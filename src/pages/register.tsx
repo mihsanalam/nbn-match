@@ -712,6 +712,11 @@ function RegistrationForm() {
                   language={language}
                 />
               ))}
+              {step === 4 && memberMode && selectedEvent && selectedEvent.additional_member_fee > 0 && (
+                <p style={{ marginTop: 12, color: '#75616a', fontSize: '0.9rem' }}>
+                  {text.additionalMemberChargeLabel}: ৳ {selectedEvent.additional_member_fee} - {text.memberFeeNote}
+                </p>
+              )}
             </div>
           )}
 
@@ -798,7 +803,7 @@ function RegistrationForm() {
                   language={language}
                 />
                 <FilePicker
-                  label={text.idCardLabel}
+                  label={memberMode ? text.additionalMemberIdCardLabel : text.idCardLabel}
                   file={idCardFile}
                   onChange={setIdCardFile}
                   onRemove={() => setIdCardFile(null)}
