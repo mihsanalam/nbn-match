@@ -182,6 +182,7 @@ export const registrationSections: {
       { name: 'email', label: text('ইমেইল', 'Email'), type: 'email', badge: 'PRIVATE', placeholder: text('আপনার ইমেইল ঠিকানা', 'Your email address') },
       { name: 'country', label: text('দেশ', 'Country'), required: true, placeholder: text('দেশের নাম', 'Country name') },
       { name: 'city', label: text('হোম ডিভিশন', 'Home Division'), required: true, type: 'select', options: divisionOptions },
+      { name: 'district', label: text('জেলা', 'District'), required: true, type: 'select', options: districtOptionsFor(null) },
       { name: 'profession', label: text('পেশা', 'Profession') },
       { name: 'monthlySalary', label: text('মাসিক আয়', 'Monthly Salary / Income'), inputMode: 'numeric', allowChars: ',.', badge: 'PRIVATE', placeholder: text('যেমন: ৫০,০০০', 'e.g. 50,000') },
       { name: 'workInstituteName', label: text('কামের প্রতিষ্ঠানের নাম', 'Work Institute Name'), badge: 'PRIVATE', placeholder: text('যেমন: গুগল বা ফ্রিল্যান্স', 'e.g. Google or Freelance') },
@@ -267,9 +268,9 @@ export const siblingFields: RegistrationFieldDefinition[] = [
 ];
 
 export const requiredByStep: Record<number, string[]> = {
-  0: ['fullName', 'gender', 'birthDate', 'phone', 'country', 'city'],
+  0: ['fullName', 'gender', 'birthDate', 'phone', 'country', 'city', 'district'],
   3: ['aboutSelf'],
-  4: ['registeringFor'],
+  4: [],
 };
 
 /**

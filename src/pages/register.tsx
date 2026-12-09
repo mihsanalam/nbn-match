@@ -7,6 +7,7 @@ import { isPhoneLengthValid, normalizePhoneForStorage } from '@/lib/candidate-ph
 import { sanitizeFieldValue, sanitizeTelInput } from '@/lib/field-input';
 import {
   memberFields,
+  districtOptionsFor,
   normalizeDivision,
   optionalAtSubmit,
   registrationLabels,
@@ -258,7 +259,11 @@ function RegistrationForm() {
     : 0;
 
   const update = (name: string, value: string) => {
-    setValues(old => ({ ...old, [name]: value }));
+    setValues(old => {
+      const next = { ...old, [name]: value };
+      if (name === 'city') next.district = '';
+      return next;
+    });
     setErrors(old => clearError(old, name));
   };
 
@@ -691,12 +696,15 @@ function RegistrationForm() {
                   if (field.name === 'healthConditions' && values.committedToFitness !== 'no') {
                     return null;
                   }
+                  const resolvedField = field.name === 'district'
+                    ? { ...field, options: districtOptionsFor(values.city) }
+                    : field;
                   return (
                     <Field
-                      key={field.name}
-                      field={field}
-                      value={values[field.name] || ''}
-                      error={errors[field.name]}
+                      key={resolvedField.name}
+                      field={resolvedField}
+                      value={values[resolvedField.name] || ''}
+                      error={errors[resolvedField.name]}
                       onChange={update}
                       language={language}
                     />
