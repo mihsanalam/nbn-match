@@ -394,6 +394,12 @@ function RegistrationForm() {
     return { valid: Object.keys(next).length === 0, firstError };
   };
 
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   const showErrorToast = (firstError: { name: string; message: string }) => {
     setToast({ message: firstError.message, type: 'error' });
     setTimeout(() => {
@@ -413,6 +419,7 @@ function RegistrationForm() {
     }
     setStep(Math.min(step + 1, registrationSections.length - 1));
     setSubmitError(null);
+    setToast(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
