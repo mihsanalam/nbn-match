@@ -185,7 +185,7 @@ export function EventForm({ editingCode, editingId, initial, onSaved, onCancel }
             </div>
             <div className='space-y-1.5'>
               <label htmlFor='event-member-fee' className={labelClassName}>
-                Additional member fee
+                Additional member fee (৳)
               </label>
               <input
                 id='event-member-fee'
@@ -198,6 +198,10 @@ export function EventForm({ editingCode, editingId, initial, onSaved, onCancel }
                 onChange={(event) => set('additional_member_fee', Number(event.target.value))}
                 className={inputClassName}
               />
+              <p className='text-xs text-muted-foreground'>
+                Charged only when a registration selects "Additional Member". It is added to
+                the payment total; "Representative" stays included in the base fee.
+              </p>
             </div>
           </div>
           <div className='grid gap-4 sm:grid-cols-2'>
