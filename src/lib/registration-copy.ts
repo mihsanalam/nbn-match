@@ -50,6 +50,96 @@ const divisionAliases: Record<string, string> = {
   mymensingh: 'mymensingh', 'ময়মনসিংহ': 'mymensingh',
 };
 
+export const districtsByDivision: Record<string, RegistrationOption[]> = {
+  dhaka: [
+    option('dhaka', 'ঢাকা', 'Dhaka'),
+    option('faridpur', 'ফরিদপুর', 'Faridpur'),
+    option('gazipur', 'গাজীপুর', 'Gazipur'),
+    option('gopalganj', 'গোপালগঞ্জ', 'Gopalganj'),
+    option('kishoreganj', 'কিশোরগঞ্জ', 'Kishoreganj'),
+    option('madaripur', 'মাদারীপুর', 'Madaripur'),
+    option('manikganj', 'মানিকগঞ্জ', 'Manikganj'),
+    option('munshiganj', 'মুন্সিগঞ্জ', 'Munshiganj'),
+    option('narayanganj', 'নারায়ণগঞ্জ', 'Narayanganj'),
+    option('narsingdi', 'নরসিংদী', 'Narsingdi'),
+    option('rajbari', 'রাজবাড়ী', 'Rajbari'),
+    option('shariatpur', 'শরীয়তপুর', 'Shariatpur'),
+    option('tangail', 'টাঙ্গাইল', 'Tangail'),
+  ],
+  chattogram: [
+    option('bandarban', 'বান্দরবান', 'Bandarban'),
+    option('brahmanbaria', 'ব্রাহ্মণবাড়িয়া', 'Brahmanbaria'),
+    option('chandpur', 'চাঁদপুর', 'Chandpur'),
+    option('chattogram', 'চট্টগ্রাম', 'Chattogram'),
+    option('coxs-bazar', 'কক্সবাজার', "Cox's Bazar"),
+    option('cumilla', 'কুমিল্লা', 'Cumilla'),
+    option('feni', 'ফেনী', 'Feni'),
+    option('khagrachhari', 'খাগড়াছড়ি', 'Khagrachhari'),
+    option('lakshmipur', 'লক্ষ্মীপুর', 'Lakshmipur'),
+    option('noakhali', 'নোয়াখালী', 'Noakhali'),
+    option('rangamati', 'রাঙ্গামাটি', 'Rangamati'),
+  ],
+  rajshahi: [
+    option('bogura', 'বগুড়া', 'Bogura'),
+    option('chapainawabganj', 'চাঁপাইনবাবগঞ্জ', 'Chapainawabganj'),
+    option('joypurhat', 'জয়পুরহাট', 'Joypurhat'),
+    option('naogaon', 'নওগাঁ', 'Naogaon'),
+    option('natore', 'নাটোর', 'Natore'),
+    option('pabna', 'পাবনা', 'Pabna'),
+    option('rajshahi', 'রাজশাহী', 'Rajshahi'),
+    option('sirajganj', 'সিরাজগঞ্জ', 'Sirajganj'),
+  ],
+  khulna: [
+    option('bagerhat', 'বাগেরহাট', 'Bagerhat'),
+    option('chuadanga', 'চুয়াডাঙ্গা', 'Chuadanga'),
+    option('jashore', 'যশোর', 'Jashore'),
+    option('jhenaidah', 'ঝিনাইদহ', 'Jhenaidah'),
+    option('khulna', 'খুলনা', 'Khulna'),
+    option('kushtia', 'কুষ্টিয়া', 'Kushtia'),
+    option('magura', 'মাগুরা', 'Magura'),
+    option('meherpur', 'মেহেরপুর', 'Meherpur'),
+    option('narail', 'নড়াইল', 'Narail'),
+    option('satkhira', 'সাতক্ষীরা', 'Satkhira'),
+  ],
+  barishal: [
+    option('barguna', 'বরগুনা', 'Barguna'),
+    option('barishal', 'বরিশাল', 'Barishal'),
+    option('bhola', 'ভোলা', 'Bhola'),
+    option('jhalokathi', 'ঝালকাঠি', 'Jhalokathi'),
+    option('patuakhali', 'পটুয়াখালী', 'Patuakhali'),
+    option('pirojpur', 'পিরোজপুর', 'Pirojpur'),
+  ],
+  sylhet: [
+    option('habiganj', 'হবিগঞ্জ', 'Habiganj'),
+    option('moulvibazar', 'মৌলভীবাজার', 'Moulvibazar'),
+    option('sunamganj', 'সুনামগঞ্জ', 'Sunamganj'),
+    option('sylhet', 'সিলেট', 'Sylhet'),
+  ],
+  rangpur: [
+    option('dinajpur', 'দিনাজপুর', 'Dinajpur'),
+    option('gaibandha', 'গাইবান্ধা', 'Gaibandha'),
+    option('kurigram', 'কুড়িগ্রাম', 'Kurigram'),
+    option('lalmonirhat', 'লালমনিরহাট', 'Lalmonirhat'),
+    option('nilphamari', 'নীলফামারী', 'Nilphamari'),
+    option('panchagarh', 'পঞ্চগড়', 'Panchagarh'),
+    option('rangpur', 'রংপুর', 'Rangpur'),
+    option('thakurgaon', 'ঠাকুরগাঁও', 'Thakurgaon'),
+  ],
+  mymensingh: [
+    option('jamalpur', 'জামালপুর', 'Jamalpur'),
+    option('mymensingh', 'ময়মনসিংহ', 'Mymensingh'),
+    option('netrokona', 'নেত্রকোণা', 'Netrokona'),
+    option('sherpur', 'শেরপুর', 'Sherpur'),
+  ],
+};
+
+export function districtOptionsFor(division: string | null | undefined): RegistrationOption[] {
+  const list = division ? districtsByDivision[division] : undefined;
+  if (list) return [selectPrompt, ...list];
+  // No division chosen yet: fall back to the full alphabetical district list.
+  return [selectPrompt, ...Object.values(districtsByDivision).flat().sort((a, b) => a.label.en.localeCompare(b.label.en))];
+}
+
 export function normalizeDivision(value: string | null | undefined): string | null {
   if (!value) return null;
   const key = value
