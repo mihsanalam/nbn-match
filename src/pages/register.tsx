@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, FileText, Heart } from 'lucide-react';
+import { ArrowLeft, ArrowRight, AlertCircle, Check, Camera, FileText, Heart, User } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { useLanguage, type Language } from '@/lib/language';
 import { isPhoneLengthValid, normalizePhoneForStorage } from '@/lib/candidate-phone';
 import { sanitizeFieldValue, sanitizeTelInput } from '@/lib/field-input';
 import {
-  memberFields,
   districtOptionsFor,
   normalizeDivision,
   optionalAtSubmit,
@@ -239,6 +238,7 @@ function RegistrationForm() {
   const [accompanyingNidFile, setAccompanyingNidFile] = useState<File | null>(null);
   const [siblings, setSiblings] = useState<Record<string, string>[]>([]);
   const [consent, setConsent] = useState(false);
+  const [memberRole, setMemberRole] = useState<'representative' | 'additional' | null>(null);
   const [paymentMethod, setPaymentMethod] = useState('');
   const [transactionId, setTransactionId] = useState('');
   const [senderNumber, setSenderNumber] = useState('');
@@ -251,7 +251,8 @@ function RegistrationForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
   const section = registrationSections[step];
-  const memberMode = values.registeringFor === 'family';
+  const memberMode = memberRole !== null;
+  const additionalFeeApplies = memberRole === 'additional';
   const isBank = paymentMethod === 'dbbl';
   const hasDiscount = !!selectedEvent && selectedEvent.price > 0 && selectedEvent.discount_price > 0 && selectedEvent.discount_price < selectedEvent.price;
   const discountPercent = hasDiscount && selectedEvent
@@ -344,12 +345,9 @@ function RegistrationForm() {
           if (!val?.trim()) setFieldError(field.name, text.requiredError);
         }
       }
-      // Member fields become required when registering for a family member
-      if (memberMode) {
-        ['memberName', 'memberRelation'].forEach(name => {
-          if (!values[name]?.trim()) setFieldError(name, text.memberForError);
-        });
-      }
+      // Add Member Details: a role and a relationship are always required.
+      if (!memberRole) setFieldError('memberRole', text.memberRoleRequired);
+      if (!values.memberRelation?.trim()) setFieldError('memberRelation', text.memberForError);
       // Hijab/niqab is required for women
       if (values.gender === 'woman' && !values.wearNiqabHijab?.trim()) {
         setFieldError('wearNiqabHijab', text.requiredError);
@@ -388,10 +386,9 @@ function RegistrationForm() {
     if (step === 3 && values.aboutSelf && wordCount(values.aboutSelf) > 100) {
       setFieldError('aboutSelf', text.aboutSelfTooLongError);
     }
-    if (step === 4 && memberMode) {
-      ['memberName', 'memberRelation'].forEach(name => {
-        if (!values[name]?.trim()) setFieldError(name, text.memberForError);
-      });
+    if (step === 4) {
+      if (!memberRole) setFieldError('memberRole', text.memberRoleRequired);
+      if (!values.memberRelation?.trim()) setFieldError('memberRelation', text.memberForError);
     }
     setErrors(next);
     return { valid: Object.keys(next).length === 0, firstError };
@@ -710,18 +707,146 @@ function RegistrationForm() {
                     />
                   );
                 })}
-              {step === 4 && memberMode && memberFields.map(field => (
-                <Field
-                  key={field.name}
-                  field={field}
-                  value={values[field.name] || ''}
-                  error={errors[field.name]}
-                  onChange={update}
-                  language={language}
-                />
-              ))}
-              {step === 4 && memberMode && selectedEvent && selectedEvent.additional_member_fee > 0 && (
-                <p style={{ marginTop: 12, color: '#75616a', fontSize: '0.9rem' }}>
+              {step === 4 && (
+                <div style={{ marginBottom: 24, gridColumn: '1 / -1' }}>
+                  <h3 style={{ color: '#5d3c49', margin: '0 0 14px', fontSize: '1rem', fontWeight: 700 }}>
+                    {text.registeringAs}
+                  </h3>
+                  <div className="form-grid" style={{ gap: '16px 12px' }}>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={memberRole === 'representative'}
+                      onClick={() => {
+                        setMemberRole('representative');
+                        setErrors(old => { const next = { ...old }; delete next.memberRole; return next; });
+                      }}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter') {
+                          setMemberRole('representative');
+                          setErrors(old => { const next = { ...old }; delete next.memberRole; return next; });
+                        }
+                      }}
+                      style={{
+                        border: `2px solid ${memberRole === 'representative' ? '#a82450' : '#ddcbd1'}`,
+                        background: memberRole === 'representative' ? '#fffaf7' : '#fffdfa',
+                        borderRadius: 12,
+                        padding: 20,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        textAlign: 'center',
+                      }}
+                    >
+                      <div style={{ width: 44, height: 44, borderRadius: '50%', border: '1px solid #ddcbd1', display: 'grid', placeItems: 'center', marginBottom: 12, background: '#fff' }}>
+                        <Camera size={26} color="#a52246" />
+                      </div>
+                      <div style={{ fontWeight: 700, color: '#5d3c49', fontSize: '1.05rem', marginBottom: 6 }}>{text.representative}</div>
+                      <div style={{ color: '#a52246', fontSize: '0.8rem', fontWeight: 700, marginBottom: 4 }}>{text.representativeSubtitle}</div>
+                      <div style={{ color: '#75616a', fontSize: '0.82rem' }}>{text.representativeFee}</div>
+                    </div>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={memberRole === 'additional'}
+                      onClick={() => {
+                        setMemberRole('additional');
+                        setErrors(old => { const next = { ...old }; delete next.memberRole; return next; });
+                      }}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter') {
+                          setMemberRole('additional');
+                          setErrors(old => { const next = { ...old }; delete next.memberRole; return next; });
+                        }
+                      }}
+                      style={{
+                        border: `2px solid ${memberRole === 'additional' ? '#a82450' : '#ddcbd1'}`,
+                        background: memberRole === 'additional' ? '#fffaf7' : '#fffdfa',
+                        borderRadius: 12,
+                        padding: 20,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        textAlign: 'center',
+                      }}
+                    >
+                      <div style={{ width: 44, height: 44, borderRadius: '50%', border: '1px solid #ddcbd1', display: 'grid', placeItems: 'center', marginBottom: 12, background: '#fff' }}>
+                        <User size={26} color="#a52246" />
+                      </div>
+                      <div style={{ fontWeight: 700, color: '#5d3c49', fontSize: '1.05rem', marginBottom: 6 }}>{text.additionalMember}</div>
+                      <div style={{ color: '#a52246', fontSize: '0.8rem', fontWeight: 700, marginBottom: 4 }}>
+                        {text.additionalMemberSubtitle}
+                        {selectedEvent && selectedEvent.additional_member_fee > 0 ? ` — ৳ ${selectedEvent.additional_member_fee}` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  {errors.memberRole && (
+                    <span id="member-role-error" className="field-error" role="alert" style={{ marginTop: 8, display: 'block' }}>{errors.memberRole}</span>
+                  )}
+                </div>
+              )}
+              {step === 4 && (
+                <div className="form-grid" style={{ gap: '16px 12px', marginBottom: 24, gridColumn: '1 / -1' }}>
+                  <Field
+                    key="field-memberAge"
+                    field={{ name: 'memberAge', label: { bn: 'বয়স', en: 'Age' }, type: 'text', inputMode: 'numeric', placeholder: { bn: 'যেমন: ৫০', en: 'e.g. 50' } }}
+                    value={values.memberAge || ''}
+                    error={errors.memberAge}
+                    onChange={update}
+                    language={language}
+                  />
+                  <Field
+                    key="field-memberRelation"
+                    field={{ name: 'memberRelation', label: { bn: 'সম্পর্ক', en: 'Relationship' }, type: 'text', placeholder: { bn: 'যেমন: ভাই, বোন', en: 'e.g. Brother, Sister' } }}
+                    value={values.memberRelation || ''}
+                    error={errors.memberRelation}
+                    onChange={update}
+                    language={language}
+                  />
+                </div>
+              )}
+              {step === 4 && (
+                <p style={{ color: '#75616a', fontSize: '0.86rem', lineHeight: 1.55, margin: '0 0 24px', gridColumn: '1 / -1' }}>
+                  <AlertCircle size={14} color="#a52246" style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                  {text.ageNote}
+                </p>
+              )}
+              {step === 4 && (
+                <div style={{ gridColumn: '1 / -1', marginBottom: 16 }}>
+                  <Field
+                    key="field-memberAddress"
+                    field={{ name: 'memberAddress', label: { bn: 'বর্তমান ঠিকানা', en: 'Present Address' }, type: 'text', badge: 'PRIVATE', placeholder: { bn: 'বাড়ি, রাস্তা, এলাকা, শহর', en: 'House, Road, Area, City' } }}
+                    value={values.memberAddress || ''}
+                    error={errors.memberAddress}
+                    onChange={update}
+                    language={language}
+                  />
+                </div>
+              )}
+              {step === 4 && (
+                <div className="form-grid" style={{ gap: '16px 12px', gridColumn: '1 / -1' }}>
+                  <Field
+                    key="field-memberPhone"
+                    field={{ name: 'memberPhone', label: { bn: 'ফোন নম্বর', en: 'Phone Number' }, type: 'tel', inputMode: 'tel', badge: 'PRIVATE', placeholder: { bn: '+৮৮০ ১XXX-XXXXXXX', en: '+880 1XXX-XXXXXXX' } }}
+                    value={values.memberPhone || ''}
+                    error={errors.memberPhone}
+                    onChange={update}
+                    language={language}
+                  />
+                  <Field
+                    key="field-memberEmail"
+                    field={{ name: 'memberEmail', label: { bn: 'ইমেইল ঠিকানা', en: 'Email Address' }, type: 'email', badge: 'PRIVATE', placeholder: { bn: 'উদাহরণ: name@email.com', en: 'example@email.com' } }}
+                    value={values.memberEmail || ''}
+                    error={errors.memberEmail}
+                    onChange={update}
+                    language={language}
+                  />
+                </div>
+              )}
+              {step === 4 && additionalFeeApplies && selectedEvent && selectedEvent.additional_member_fee > 0 && (
+                <p style={{ marginTop: 12, color: '#75616a', fontSize: '0.9rem', gridColumn: '1 / -1' }}>
                   {text.additionalMemberChargeLabel}: ৳ {selectedEvent.additional_member_fee} - {text.memberFeeNote}
                 </p>
               )}
@@ -811,7 +936,7 @@ function RegistrationForm() {
                   language={language}
                 />
                 <FilePicker
-                  label={memberMode ? text.additionalMemberIdCardLabel : text.idCardLabel}
+                  label={memberRole === 'additional' ? text.additionalMemberIdCardLabel : memberRole === 'representative' ? text.representativeIdCardLabel : text.idCardLabel}
                   file={idCardFile}
                   onChange={setIdCardFile}
                   onRemove={() => setIdCardFile(null)}
