@@ -480,11 +480,12 @@ function RegistrationForm() {
         guardian_relation: values.guardianRelation || null,
         guardian_charge:
           (values.videoCallOverseas === 'yes' ? selectedEvent?.overseas_fee ?? 0 : 0) +
-          (memberMode ? selectedEvent?.additional_member_fee ?? 0 : 0),
+          (additionalFeeApplies ? selectedEvent?.additional_member_fee ?? 0 : 0),
         father_phone: values.fatherPhone || null,
         mother_phone: values.motherPhone || null,
         form_data: {
           ...values,
+          memberRole,
           // Siblings are stored under their bare field names so the admin
           // panel can read them with the regular field definitions.
           siblings: serializeSiblings(siblings),
@@ -952,7 +953,12 @@ function RegistrationForm() {
               </div>
 
               <h3 style={{ color: '#55263b', marginTop: 24, marginBottom: 12 }}>{text.paymentDetails}</h3>
-              {selectedEvent && (
+              {selectedEvent && (() => {
+                const extraTotal =
+                  (values.videoCallOverseas === 'yes' && selectedEvent.overseas_fee > 0 ? selectedEvent.overseas_fee : 0) +
+                  (additionalFeeApplies && selectedEvent.additional_member_fee > 0 ? selectedEvent.additional_member_fee : 0);
+                const amountToPay = (hasDiscount ? selectedEvent.discount_price : selectedEvent.price) + extraTotal;
+                return (
                 <div
                   style={{
                     marginBottom: 16,
@@ -975,7 +981,7 @@ function RegistrationForm() {
                       </span>
                     )}
                     <strong style={{ fontSize: '2rem', lineHeight: 1, color: '#2e7d5b', fontWeight: 800 }}>
-                      ৳ {hasDiscount ? selectedEvent.discount_price : selectedEvent.price}
+                      ৳ {amountToPay}
                     </strong>
                     {hasDiscount && (
                       <span style={{ background: '#2e7d5b', color: '#fff', padding: '3px 10px', borderRadius: 999, fontSize: '0.8rem', fontWeight: 700 }}>
@@ -984,7 +990,8 @@ function RegistrationForm() {
                     )}
                   </span>
                 </div>
-              )}
+                );
+              })()}
               <div style={{ marginBottom: 8, fontSize: '0.85rem', color: '#75616a' }}>{text.paymentViaLabel}</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 16 }}>
                 <div
@@ -1137,7 +1144,7 @@ function RegistrationForm() {
                 if (values.videoCallOverseas === 'yes' && selectedEvent.overseas_fee > 0) {
                   charges.push({ label: text.overseasChargeLabel, amount: selectedEvent.overseas_fee });
                 }
-                if (memberMode && selectedEvent.additional_member_fee > 0) {
+                if (additionalFeeApplies && selectedEvent.additional_member_fee > 0) {
                   charges.push({ label: text.additionalMemberChargeLabel, amount: selectedEvent.additional_member_fee });
                 }
                 const basePrice = hasDiscount ? selectedEvent.discount_price : selectedEvent.price;
