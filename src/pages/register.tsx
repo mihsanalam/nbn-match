@@ -1039,10 +1039,11 @@ function RegistrationForm() {
 
               <h3 style={{ color: '#55263b', marginTop: 24, marginBottom: 12 }}>{text.paymentDetails}</h3>
               {selectedEvent && (() => {
-                const extraTotal =
-                  (values.videoCallOverseas === 'yes' && selectedEvent.overseas_fee > 0 ? selectedEvent.overseas_fee : 0) +
-                  (additionalFeeApplies && selectedEvent.additional_member_fee > 0 ? selectedEvent.additional_member_fee : 0);
-                const amountToPay = (hasDiscount ? selectedEvent.discount_price : selectedEvent.price) + extraTotal;
+                const basePrice = hasDiscount ? selectedEvent.discount_price : selectedEvent.price;
+                const overseasFee = values.videoCallOverseas === 'yes' ? selectedEvent.overseas_fee : 0;
+                const additionalMemberFee = additionalFeeApplies ? selectedEvent.additional_member_fee : 0;
+                const amountToPay = basePrice + overseasFee + additionalMemberFee;
+                const rowStyle = { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, fontSize: '0.92rem', color: '#2e4b3a' };
                 return (
                 <div
                   style={{
@@ -1051,29 +1052,42 @@ function RegistrationForm() {
                     borderRadius: 12,
                     background: '#e7f4ea',
                     border: '1px solid #b9e4c8',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '8px 16px',
                   }}
                 >
-                  <span style={{ color: '#2e4b3a', fontWeight: 700, fontSize: '0.95rem' }}>{text.amountToPayLabel}</span>
-                  <span style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px 12px' }}>
-                    {hasDiscount && (
-                      <span style={{ color: '#6b7d72', fontSize: '0.95rem' }}>
-                        {text.originalPriceLabel} <s style={{ color: '#a52246' }}>৳ {selectedEvent.price}</s>
+                  <div style={{ display: 'grid', gap: 7 }}>
+                    <div style={rowStyle}>
+                      <span>{hasDiscount ? text.discountPriceLabel : text.priceLabel}</span>
+                      <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                        {hasDiscount && <s style={{ color: '#6b7d72', fontSize: '0.85rem' }}>৳ {selectedEvent.price}</s>}
+                        <strong>৳ {basePrice}</strong>
                       </span>
+                    </div>
+                    {additionalFeeApplies && (
+                      <div style={rowStyle}>
+                        <span>{text.additionalMemberChargeLabel}</span>
+                        <strong>৳ {additionalMemberFee}</strong>
+                      </div>
                     )}
-                    <strong style={{ fontSize: '2rem', lineHeight: 1, color: '#2e7d5b', fontWeight: 800 }}>
-                      ৳ {amountToPay}
-                    </strong>
-                    {hasDiscount && (
-                      <span style={{ background: '#2e7d5b', color: '#fff', padding: '3px 10px', borderRadius: 999, fontSize: '0.8rem', fontWeight: 700 }}>
-                        {discountPercent}% {text.discountOffLabel}
-                      </span>
+                    {values.videoCallOverseas === 'yes' && (
+                      <div style={rowStyle}>
+                        <span>{text.overseasChargeLabel}</span>
+                        <strong>৳ {overseasFee}</strong>
+                      </div>
                     )}
-                  </span>
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 12, paddingTop: 12, borderTop: '1px dashed #b9e4c8' }}>
+                    <span style={{ color: '#2e4b3a', fontWeight: 700, fontSize: '0.95rem' }}>{text.amountToPayLabel}</span>
+                    <span style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px 12px' }}>
+                      <strong style={{ fontSize: '2rem', lineHeight: 1, color: '#2e7d5b', fontWeight: 800 }}>
+                        ৳ {amountToPay}
+                      </strong>
+                      {hasDiscount && (
+                        <span style={{ background: '#2e7d5b', color: '#fff', padding: '3px 10px', borderRadius: 999, fontSize: '0.8rem', fontWeight: 700 }}>
+                          {discountPercent}% {text.discountOffLabel}
+                        </span>
+                      )}
+                    </span>
+                  </div>
                 </div>
                 );
               })()}
@@ -1223,42 +1237,6 @@ function RegistrationForm() {
               <div style={{ marginTop: 20, padding: 14, background: '#f4f1f7', borderRadius: 9, border: '1px solid #e0d3e0' }}>
                 <small style={{ color: '#75616a' }}>{text.privateBucketNote}</small>
               </div>
-
-              {selectedEvent && (() => {
-                const charges: Array<{ label: string; amount: number }> = [];
-                if (values.videoCallOverseas === 'yes' && selectedEvent.overseas_fee > 0) {
-                  charges.push({ label: text.overseasChargeLabel, amount: selectedEvent.overseas_fee });
-                }
-                if (additionalFeeApplies && selectedEvent.additional_member_fee > 0) {
-                  charges.push({ label: text.additionalMemberChargeLabel, amount: selectedEvent.additional_member_fee });
-                }
-                const basePrice = hasDiscount ? selectedEvent.discount_price : selectedEvent.price;
-                const extraTotal = charges.reduce((sum, c) => sum + c.amount, 0);
-                const grandTotal = basePrice + extraTotal;
-                return (
-                  <div style={{ marginTop: 20, padding: 14, background: '#fffaf7', borderRadius: 9, border: '1px solid #e8d9c8' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#452b36', marginBottom: 4 }}>
-                      <span>{text.priceLabel}</span>
-                      <span>৳ {basePrice}</span>
-                    </div>
-                    {charges.length > 0 && (
-                      <>
-                        <div style={{ fontWeight: 700, color: '#5d3c49', margin: '10px 0 6px' }}>{text.extraChargeLabel}</div>
-                        {charges.map(c => (
-                          <div key={c.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#452b36', marginBottom: 4 }}>
-                            <span>{c.label}</span>
-                            <span>{c.amount}</span>
-                          </div>
-                        ))}
-                      </>
-                    )}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#a82450', fontSize: '0.95rem', marginTop: 6, borderTop: '1px solid #e8d9c8', paddingTop: 6 }}>
-                      <span>{text.amountToPayLabel}</span>
-                      <span>৳ {grandTotal}</span>
-                    </div>
-                  </div>
-                );
-              })()}
             </div>
           )}
           {submitError && (
