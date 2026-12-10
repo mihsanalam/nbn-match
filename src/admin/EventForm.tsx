@@ -9,7 +9,7 @@ import {
   type EventStatus,
 } from './events-service';
 import { isValidEventCapacity } from '@/lib/gender-capacity';
-import { divisionOptions } from '@/lib/registration-copy';
+import { divisionOptions, normalizeDivisions } from '@/lib/registration-copy';
 
 const inputClassName =
   'w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -37,6 +37,17 @@ export function EventForm({ editingCode, editingId, initial, onSaved, onCancel }
 
   const set = <K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const selectedDivisions = normalizeDivisions(form.area);
+  const toggleDivision = (value: string) => {
+    const next = selectedDivisions.includes(value)
+      ? selectedDivisions.filter((division) => division !== value)
+      : [...selectedDivisions, value];
+    const labels = next.map(
+      (division) => divisionOptions.find((option) => option.value === division)?.label.en ?? division,
+    );
+    set('area', labels.length ? labels.join(', ') : null);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -219,25 +230,30 @@ export function EventForm({ editingCode, editingId, initial, onSaved, onCancel }
                 className={inputClassName}
               />
             </div>
-            <div className='space-y-1.5'>
-              <label htmlFor='event-area' className={labelClassName}>
-                Area
+            <div className='space-y-1.5 sm:col-span-2'>
+              <label className={labelClassName}>
+                Area (eligible divisions)
               </label>
-              <input
-                id='event-area'
-                name='area'
-                type='text'
-                list='event-area-options'
-                placeholder='e.g. Dhaka'
-                value={form.area ?? ''}
-                onChange={(event) => set('area', event.target.value.trim() || null)}
-                className={inputClassName}
-              />
-              <datalist id='event-area-options'>
-                {divisionOptions.filter((o) => o.value).map((o) => (
-                  <option key={o.value} value={o.label.en}>{o.label.bn}</option>
-                ))}
-              </datalist>
+              <div className='rounded-md border border-input bg-background p-3'>
+                <div className='grid gap-2 sm:grid-cols-2'>
+                  {divisionOptions.filter((o) => o.value).map((o) => (
+                    <label key={o.value} className='flex items-center gap-2 text-sm'>
+                      <input
+                        type='checkbox'
+                        checked={selectedDivisions.includes(o.value)}
+                        onChange={() => toggleDivision(o.value)}
+                        className='h-4 w-4 rounded border-input'
+                      />
+                      <span>{o.label.en}</span>
+                      <span className='text-muted-foreground'>{o.label.bn}</span>
+                    </label>
+                  ))}
+                </div>
+                <p className='mt-2 text-xs text-muted-foreground'>
+                  Check one or more divisions. Users can register only with a home division
+                  selected here. Leave all unchecked to allow all divisions.
+                </p>
+              </div>
             </div>
             <div className='space-y-1.5'>
               <label htmlFor='event-religion' className={labelClassName}>
