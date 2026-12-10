@@ -7,7 +7,7 @@ import { isPhoneLengthValid, normalizePhoneForStorage } from '@/lib/candidate-ph
 import { sanitizeFieldValue, sanitizeTelInput } from '@/lib/field-input';
 import {
   districtOptionsFor,
-  normalizeDivision,
+  normalizeDivisions,
   optionalAtSubmit,
   registrationLabels,
   registrationSections,
@@ -258,6 +258,7 @@ function RegistrationForm() {
   const [toast, setToast] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
   const section = registrationSections[step];
   const additionalFeeApplies = memberRole === 'additional';
+  const eventDivisions = normalizeDivisions(selectedEvent?.area);
   const isBank = paymentMethod === 'dbbl';
   const hasDiscount = !!selectedEvent && selectedEvent.price > 0 && selectedEvent.discount_price > 0 && selectedEvent.discount_price < selectedEvent.price;
   const discountPercent = hasDiscount && selectedEvent
@@ -268,9 +269,14 @@ function RegistrationForm() {
     setValues(old => {
       const next = { ...old, [name]: value };
       if (name === 'city') next.district = '';
+      if (name === 'presentDivision') next.presentDistrict = '';
+      if (name === 'videoCallOverseas' && value !== 'yes') next.overseasCountry = '';
       return next;
     });
-    setErrors(old => clearError(old, name));
+    setErrors(old => {
+      const next = clearError(old, name);
+      return name === 'videoCallOverseas' ? clearError(next, 'overseasCountry') : next;
+    });
   };
 
   const updateSibling = (index: number, name: string, value: string) => {
@@ -370,13 +376,14 @@ function RegistrationForm() {
       }
     }
 
-    // C6: an event may target a specific division (e.g. Dhaka). When the event
-    // area matches a known division, the candidate's home division must match.
-    if ((step === 0 || checkAll) && selectedEvent?.area) {
-      const eventDivision = normalizeDivision(selectedEvent.area);
-      if (eventDivision && values.city && values.city !== eventDivision) {
-        setFieldError('city', text.areaMismatch.replace('{area}', selectedEvent.area));
-      }
+    if ((step === 2 || checkAll) && values.videoCallOverseas === 'yes' && !values.overseasCountry?.trim()) {
+      setFieldError('overseasCountry', text.requiredError);
+    }
+
+    // C6: an event may target one or more divisions. Candidates can apply only
+    // when their home division is one of the divisions selected by the admin.
+    if ((step === 0 || checkAll) && eventDivisions.length && values.city && !eventDivisions.includes(values.city)) {
+      setFieldError('city', text.areaMismatch.replace('{area}', selectedEvent?.area ?? ''));
     }
 
     if (step === 1) {
@@ -700,15 +707,20 @@ function RegistrationForm() {
           {step < 5 && (
             <div className="form-grid">
               {section.fields
-                .filter(f => !['presentHouseRoad','presentThana','presentDivision','permanentVillage','permanentThana'].includes(f.name))
+                .filter(f => !['presentDivision','presentDistrict','presentHouseRoad','presentThana','permanentVillage','permanentThana'].includes(f.name))
                 .map(field => {
                   // Only show health conditions textarea when committed to fitness is No
                   if (field.name === 'healthConditions' && values.committedToFitness !== 'no') {
                     return null;
                   }
+                  if (field.name === 'overseasCountry' && values.videoCallOverseas !== 'yes') {
+                    return null;
+                  }
                   const resolvedField = field.name === 'district'
                     ? { ...field, options: districtOptionsFor(values.city) }
-                    : field;
+                    : field.name === 'city' && eventDivisions.length
+                      ? { ...field, options: (field.options ?? []).filter(o => !o.value || eventDivisions.includes(o.value)) }
+                      : field;
                   return (
                     <Field
                       key={resolvedField.name}
@@ -720,6 +732,30 @@ function RegistrationForm() {
                     />
                   );
                 })}
+              {step === 2 && values.videoCallOverseas === 'yes' && selectedEvent && (
+                <div
+                  style={{
+                    gridColumn: '1 / -1',
+                    padding: '14px 18px',
+                    borderRadius: 12,
+                    background: '#e7f4ea',
+                    border: '1px solid #b9e4c8',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 700, color: '#2f6b45' }}>{text.overseasChargeLabel}</div>
+                    <div style={{ fontSize: '0.82rem', color: '#4b6b58', marginTop: 2 }}>{text.memberFeeNote}</div>
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '1.25rem', color: '#1f7a4d', whiteSpace: 'nowrap' }}>
+                    ৳ {selectedEvent.overseas_fee}
+                  </div>
+                </div>
+              )}
               {step === 4 && (
                 <div style={{ marginBottom: 24, gridColumn: '1 / -1' }}>
                   <h3 style={{ color: '#5d3c49', margin: '0 0 14px', fontSize: '1rem', fontWeight: 700 }}>
@@ -858,10 +894,30 @@ function RegistrationForm() {
                   />
                 </div>
               )}
-              {step === 4 && additionalFeeApplies && selectedEvent && selectedEvent.additional_member_fee > 0 && (
-                <p style={{ marginTop: 12, color: '#75616a', fontSize: '0.9rem', gridColumn: '1 / -1' }}>
-                  {text.additionalMemberChargeLabel}: ৳ {selectedEvent.additional_member_fee} - {text.memberFeeNote}
-                </p>
+              {step === 4 && additionalFeeApplies && selectedEvent && (
+                <div
+                  style={{
+                    marginTop: 16,
+                    gridColumn: '1 / -1',
+                    padding: '14px 18px',
+                    borderRadius: 12,
+                    background: '#e7f4ea',
+                    border: '1px solid #b9e4c8',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 700, color: '#2f6b45' }}>{text.additionalMemberChargeLabel}</div>
+                    <div style={{ fontSize: '0.82rem', color: '#4b6b58', marginTop: 2 }}>{text.memberFeeNote}</div>
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '1.25rem', color: '#1f7a4d', whiteSpace: 'nowrap' }}>
+                    ৳ {selectedEvent.additional_member_fee}
+                  </div>
+                </div>
               )}
             </div>
           )}
@@ -870,11 +926,14 @@ function RegistrationForm() {
             <>
               <h3 style={{ color: '#5d3446', margin: '24px 0 8px', fontSize: '1rem', fontWeight: 700 }}>{text.presentAddressHeading}</h3>
               <div className="form-grid">
-                {['presentHouseRoad','presentThana','presentDivision'].map(name => {
+                {['presentDivision','presentDistrict','presentHouseRoad','presentThana'].map(name => {
                   const field = section.fields.find(f => f.name === name);
                   if (!field) return null;
+                  const resolvedField = name === 'presentDistrict'
+                    ? { ...field, options: districtOptionsFor(values.presentDivision) }
+                    : field;
                   return (
-                    <Field key={name} field={field} value={values[name] || ''} error={errors[name]} onChange={update} language={language} />
+                    <Field key={name} field={resolvedField} value={values[name] || ''} error={errors[name]} onChange={update} language={language} />
                   );
                 })}
               </div>
