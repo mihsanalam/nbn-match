@@ -151,6 +151,17 @@ export function normalizeDivision(value: string | null | undefined): string | nu
     .trim();
   return divisionAliases[key] ?? null;
 }
+
+/** Parse an event's comma/slash-separated area into known division values. */
+export function normalizeDivisions(value: string | null | undefined): string[] {
+  if (!value) return [];
+  return Array.from(new Set(
+    value
+      .split(/[,/|;]+/)
+      .map(normalizeDivision)
+      .filter((division): division is string => Boolean(division)),
+  ));
+}
 const yesNoOptions = [selectPrompt, option('yes', 'হ্যাঁ', 'Yes'), option('no', 'না', 'No')];
 const siblingRelationOptions = [selectPrompt, option('brother', 'ভাই', 'Brother'), option('sister', 'বোন', 'Sister')];
 const siblingMaritalStatusOptions = [selectPrompt, option('never-married', 'কখনো বিয়ে করেননি', 'Never Married'), option('married', 'বিবাহিত', 'Married'), option('divorced', 'বিচ্ছেদ', 'Divorced'), option('widowed', 'বিধবা / বিধুর', 'Widowed')];
@@ -171,27 +182,27 @@ export const registrationSections: {
       { name: 'bloodGroup', label: text('রক্তের গ্রুপ', 'Blood group'), type: 'select', options: [option('', 'জানা নেই', 'Not known'), ...['A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−'].map((group) => option(group, group, group))] },
       { name: 'religion', label: text('ধর্ম', 'Religion'), required: true, placeholder: text('যেমন: ইসলাম(সুন্নী)', 'e.g. Islam(Sunni)') },
       { name: 'nationality', label: text('জাতীয়তা', 'Nationality'), required: true, placeholder: text('যেমন: বাংলাদেশী', 'e.g. Bangladeshi') },
-      { name: 'skinColor', label: text('চামড়ার রং', 'Skin Color'), type: 'select', options: [selectPrompt, option('light-fair', 'খুব ফর্সা', 'Very Fair'), option('fair', 'ফর্সা', 'Fair'), option('medium', 'মধ্যম বর্ণ', 'Medium'), option('wheatish', 'গমবর্ণ', 'Wheatish'), option('dark', 'শ্যামলা', 'Dark')] },
+      { name: 'skinColor', label: text('ত্বকের রঙ', 'Skin Color'), type: 'select', options: [selectPrompt, option('light-fair', 'খুব ফর্সা', 'Very Fair'), option('fair', 'ফর্সা', 'Fair'), option('medium', 'মধ্যম বর্ণ', 'Medium'), option('wheatish', 'গমবর্ণ', 'Wheatish'), option('dark', 'শ্যামলা', 'Dark')] },
       { name: 'height', label: text('উচ্চতা', 'Height'), inputMode: 'numeric', allowChars: "'\"′″", placeholder: text('যেমন: ৫′৭″', 'e.g. 5\'7"') },
       { name: 'weight', label: text('ওজন (কেজি)', 'Weight (kg)'), inputMode: 'numeric', allowChars: '.', placeholder: text('যেমন: ৭০', 'e.g. 70') },
-      { name: 'maritalStatus', label: text('বিবাহের অবস্থান', 'Marital Status'), type: 'select', options: [selectPrompt, option('never-married', 'কখনো বিয়ে করেননি', 'Never Married'), option('married', 'বিবাহিত', 'Married'), option('divorced', 'বিচ্ছেদ', 'Divorced'), option('widowed', 'বিধবা / বিধুর', 'Widowed')] },
-      { name: 'children', label: text('সন্তান', 'Children'), type: 'select', options: [selectPrompt, option('none', 'কোনো নেই', 'None'), option('one', '১ জন', '1'), option('two', '২ জন', '2'), option('three', '৩ জন', '3'), option('four-plus', '৪ বা তার বেশি', '4+')] },
-      { name: 'lastEducationLevel', label: text('শেষ শিক্ষাগত যোগ্যতা', 'Last Education Level'), type: 'select', options: [selectPrompt, option('phd', 'পিএইচডি', 'PhD'), option('masters', 'মাস্টার্স', "Master's"), option('bachelors', 'ব্যাচেলর্স', "Bachelor's"), option('hsc', 'এইচএসসি', 'HSC / Intermediate'), option('ssc', 'এসএসসি', 'SSC / Secondary'), option('other', 'অন্যান্য', 'Other')] },
-      { name: 'educationInstituteName', label: text('শিক্ষা প্রতিষ্ঠানের নাম', 'Education Institute Name'), placeholder: text('যেমন: ঢাকা বিশ্ববিদ্যালয়', 'e.g. University of Dhaka') },
       { name: 'phone', label: text('মোবাইল নম্বর (WhatsApp)', 'Phone number (WhatsApp)'), type: 'tel', required: true, badge: 'PRIVATE', placeholder: text('যেমন: ০১৭১২৩৪৫৬৭৮৯', 'e.g. +880 1XXXXXXXXX') },
       { name: 'email', label: text('ইমেইল', 'Email'), type: 'email', badge: 'PRIVATE', placeholder: text('আপনার ইমেইল ঠিকানা', 'Your email address') },
       { name: 'country', label: text('দেশ', 'Country'), required: true, placeholder: text('দেশের নাম', 'Country name') },
       { name: 'city', label: text('হোম ডিভিশন', 'Home Division'), required: true, type: 'select', options: divisionOptions },
       { name: 'district', label: text('জেলা', 'District'), required: true, type: 'select', options: districtOptionsFor(null) },
-      { name: 'profession', label: text('পেশা', 'Profession') },
-      { name: 'monthlySalary', label: text('মাসিক আয়', 'Monthly Salary / Income'), inputMode: 'numeric', allowChars: ',.', badge: 'PRIVATE', placeholder: text('যেমন: ৫০,০০০', 'e.g. 50,000') },
-      { name: 'workInstituteName', label: text('কামের প্রতিষ্ঠানের নাম', 'Work Institute Name'), badge: 'PRIVATE', placeholder: text('যেমন: গুগল বা ফ্রিল্যান্স', 'e.g. Google or Freelance') },
-      { name: 'workStationCategory', label: text('কামের স্টেশন ক্যাটাগরি', 'Work Station Category'), placeholder: text('যেমন: হাসপাতাল, ব্যাংক', 'e.g. Hospital, Bank') },
+      { name: 'presentDivision', label: text('বিভাগ', 'Division'), type: 'select', options: divisionOptions },
+      { name: 'presentDistrict', label: text('জেলা', 'District'), type: 'select', options: districtOptionsFor(null) },
       { name: 'presentHouseRoad',  label: text('বাড়ি / রাস্তা', 'House / Road'), badge: 'PRIVATE', placeholder: text('বাড়ি নম্বর ও রাস্তার নাম', 'House no. and road name') },
       { name: 'presentThana',      label: text('থানা / উপজেলা', 'Thana / Upazila'), badge: 'PRIVATE', placeholder: text('থানার নাম', 'Thana name') },
-      { name: 'presentDivision',   label: text('বিভাগ', 'Division'), type: 'select', options: divisionOptions },
       { name: 'permanentVillage',  label: text('গ্রাম', 'Village'), badge: 'PRIVATE', placeholder: text('গ্রামের নাম', 'Village name') },
       { name: 'permanentThana',    label: text('থানা / উপজেলা', 'Thana / Upazila'), badge: 'PRIVATE', placeholder: text('থানার নাম', 'Thana name') },
+      { name: 'lastEducationLevel', label: text('শেষ শিক্ষাগত যোগ্যতা', 'Last Education Level'), type: 'select', options: [selectPrompt, option('phd', 'পিএইচডি', 'PhD'), option('masters', 'মাস্টার্স', "Master's"), option('bachelors', 'ব্যাচেলর্স', "Bachelor's"), option('hsc', 'এইচএসসি', 'HSC / Intermediate'), option('ssc', 'এসএসসি', 'SSC / Secondary'), option('other', 'অন্যান্য', 'Other')] },
+      { name: 'educationInstituteName', label: text('শিক্ষা প্রতিষ্ঠানের নাম', 'Education Institute Name'), placeholder: text('যেমন: ঢাকা বিশ্ববিদ্যালয়', 'e.g. University of Dhaka') },
+      { name: 'profession', label: text('পেশা', 'Profession') },
+      { name: 'monthlySalary', label: text('মাসিক আয়', 'Monthly Salary / Income'), inputMode: 'numeric', allowChars: ',.', badge: 'PRIVATE', placeholder: text('যেমন: ৫০,০০০', 'e.g. 50,000') },
+      { name: 'workInstituteName', label: text('কর্ম প্রতিষ্ঠান', 'Work Institute Name'), badge: 'PRIVATE', placeholder: text('যেমন: গুগল বা ফ্রিল্যান্স', 'e.g. Google or Freelance') },
+      { name: 'workStationCategory', label: text('কামের স্টেশন ক্যাটাগরি', 'Work Station Category'), placeholder: text('যেমন: হাসপাতাল, ব্যাংক', 'e.g. Hospital, Bank') },
+      { name: 'children', label: text('সন্তান', 'Children'), type: 'select', options: [selectPrompt, option('none', 'কোনো নেই', 'None'), option('one', '১ জন', '1'), option('two', '২ জন', '2'), option('three', '৩ জন', '3'), option('four-plus', '৪ বা তার বেশি', '4+')] },
     ],
   },
   {
@@ -208,6 +219,7 @@ export const registrationSections: {
       { name: 'guardianName', label: text('অভিভাবকের নাম', "Guardian's Name"), badge: 'PRIVATE', placeholder: text('অভিভাবকের পুরো নাম লিখুন', "Enter guardian's full name") },
       { name: 'guardianRelation', label: text('অভিভাবকের সাথে সম্পর্ক', 'Relationship to Guardian'), badge: 'PRIVATE', type: 'select', options: [selectPrompt, option('father', 'পিতা', 'Father'), option('mother', 'মাতা', 'Mother'), option('brother', 'ভাই', 'Brother'), option('sister', 'বোন', 'Sister'), option('other', 'অন্যান্য', 'Other')] },
       { name: 'guardianPhone', label: text('অভিভাবকের WhatsApp নম্বর', "Guardian's WhatsApp Number"), badge: 'PRIVATE', type: 'tel', placeholder: text('যেমন: ০১৭১২৩৪৫৬৭৮৯', 'e.g. +880 1XXXXXXXXX') },
+      { name: 'maritalStatus', label: text('বিবাহের অবস্থান', 'Marital Status'), type: 'select', options: [selectPrompt, option('never-married', 'কখনো বিয়ে করেননি', 'Never Married'), option('married', 'বিবাহিত', 'Married'), option('divorced', 'বিচ্ছেদ', 'Divorced'), option('widowed', 'বিধবা / বিধুর', 'Widowed')] },
     ],
   },
   {
@@ -221,8 +233,8 @@ export const registrationSections: {
       { name: 'lifestyle', label: text('জীবনধারা সম্পর্কে', 'Lifestyle'), type: 'select', options: [selectPrompt, option('family-oriented', 'পরিবারকেন্দ্রিক', 'Family-oriented'), option('balance', 'কর্মজীবন ও পরিবারে ভারসাম্য', 'Balance between work and family'), option('open-to-discussion', 'আলোচনা করতে আগ্রহী', 'Open to discussion')] },
       { name: 'relocation', label: text('স্থান পরিবর্তনে আগ্রহী?', 'Open to relocating?'), type: 'select', options: [selectPrompt, option('yes', 'হ্যাঁ', 'Yes'), option('no', 'না', 'No'), option('discuss', 'আলোচনা সাপেক্ষে', 'Open to discussion')] },
       { name: 'videoCallOverseas', label: text('বিদেশে ভিডিও কলের জন্য উপলব্ধ?', 'Available for Video Call (Overseas)?'), type: 'select', options: yesNoOptions, badge: '(Applicable only for overseas applicants)' },
+      { name: 'overseasCountry', label: text('আপনি কোন দেশে থাকেন?', 'Which country do you live in?'), required: true, placeholder: text('দেশের নাম লিখুন', 'Enter country name') },
       { name: 'committedToFitness', label: text('ফিটনেসের প্রতি প্রতিবদ্ধ?', 'Committed to Fitness?'), type: 'select', options: yesNoOptions },
-      { name: 'healthConditions', label: text('শারীরিক বা মানসিক স্বাস্থ্য সমস্যা', 'Physical or Mental Health Conditions'), full: true, type: 'textarea', placeholder: text('আপনার কোনো শারীরিক বা মানসিক স্বাস্থ্য সমস্যা আছে বলুন', 'Please state if you have any physical or mental health conditions...') },
       { name: 'readyForMarriage3Months', label: text('৩ মাসের মধ্যে বিয়েতে প্রস্তুত?', 'Ready for Marriage within 3 months?'), type: 'select', options: yesNoOptions },
       { name: 'praySalatRegularly', label: text('নিয়মিত সালাত পড়েন?', 'Pray Salat regularly?'), type: 'select', options: yesNoOptions },
       { name: 'wearNiqabHijab', label: text('নিকাব / হিজাব পরেন?', 'Wear Niqab/Hijab?'), type: 'select', options: yesNoOptions, badge: '(For women)' },
@@ -359,6 +371,7 @@ export const registrationLabels = {
     representativeIdCardLabel: 'প্রতিনিধির আইডি কার্ড',
     memberFeeNote: 'এই ফি আপনার মোট রেজিস্ট্রেশন ফি-এর সাথে যোগ হবে।',
     accompanyingNidLabel: 'সহযাত্রীর জাতীয় পরিচয়পত্র',
+    nidBothSidesHint: 'জাতীয় পরিচয়পত্রের দুই পাশ (সামনে ও পিছনে) একটি ছবিতে আপলোড করুন।',
     paymentDetails: 'পেমেন্টের বিবরণ',
     paymentViaLabel: 'বিকাশ / নগদ / ডাচ-বাংলা নেক্সেসের মাধ্যমে পেমেন্ট',
     paymentMethodLabel: 'পেমেন্ট পদ্ধতি',
@@ -473,6 +486,7 @@ export const registrationLabels = {
     representativeIdCardLabel: "Representative's ID Card",
     memberFeeNote: 'This fee will be added to your total registration fee.',
     accompanyingNidLabel: "Accompanying Person's NID",
+    nidBothSidesHint: 'Upload both sides (front and back) of the NID in a single image.',
     paymentDetails: 'Payment Details',
     paymentViaLabel: 'Payment via bKash / Nagad / DBBL Nexus',
     paymentMethodLabel: 'Payment Method',

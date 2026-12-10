@@ -41,21 +41,21 @@ test('free-text fields still accept letters', () => {
   assert.equal(sanitizeFieldValue(field('fullName'), 'Md Mihsan'), 'Md Mihsan');
 });
 
-test('B3: height/weight stay together before marital status and children', () => {
+test('B3: height/weight stay together before children; marital status lives in family section', () => {
   const order = fields.map((candidate) => candidate.name);
   const height = order.indexOf('height');
   const weight = order.indexOf('weight');
-  const marital = order.indexOf('maritalStatus');
   const children = order.indexOf('children');
-  assert.ok(height < weight && weight < marital && marital < children);
+  const marital = order.indexOf('maritalStatus');
+  assert.ok(height < weight && weight < children && children < marital);
 });
 
-test('B3: professional info comes before location address fields', () => {
+test('B3: location address fields come before professional info', () => {
   const order = fields.map((candidate) => candidate.name);
   const profession = order.indexOf('profession');
   const present = order.indexOf('presentHouseRoad');
   const permanent = order.indexOf('permanentVillage');
-  assert.ok(profession < present && profession < permanent);
+  assert.ok(present < profession && permanent < profession);
 });
 
 test('B6: only one permanent-address division is not duplicated', () => {
