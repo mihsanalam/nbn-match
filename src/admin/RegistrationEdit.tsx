@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   memberFields,
+  registrationLabels,
   registrationSections,
   siblingFields,
   type RegistrationFieldDefinition,
@@ -88,6 +89,7 @@ interface RegistrationEditProps {
 
 export function RegistrationEdit({ registration, open, onClose, onSaved }: RegistrationEditProps) {
   const { language } = useLanguage();
+  const labels = registrationLabels[language];
   const fd = useMemo(
     () => (registration.form_data ?? {}) as Record<string, unknown>,
     [registration.form_data],
@@ -104,6 +106,7 @@ export function RegistrationEdit({ registration, open, onClose, onSaved }: Regis
     initial.paymentMethod = toStr(fd.paymentMethod);
     initial.transactionId = toStr(fd.transactionId) || registration.transaction_id || '';
     initial.senderNumber = toStr(fd.senderNumber);
+    initial.memberRole = toStr(fd.memberRole);
     return initial;
   });
 
@@ -187,6 +190,8 @@ export function RegistrationEdit({ registration, open, onClose, onSaved }: Regis
     }
   };
 
+  const isBank = values.paymentMethod === 'dbbl';
+
   return (
     <div className='fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4'>
       <div className='fixed inset-0 bg-black/60 backdrop-blur-xs' onClick={onClose} />
@@ -258,6 +263,20 @@ export function RegistrationEdit({ registration, open, onClose, onSaved }: Regis
             <h3 className='mb-2 border-b border-border pb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
               Member details
             </h3>
+            <label className='mb-3 block sm:max-w-xs'>
+              <span className='mb-1 block text-xs font-medium text-muted-foreground'>
+                {labels.registeringAs}
+              </span>
+              <select
+                className={inputClass}
+                value={values.memberRole ?? ''}
+                onChange={(event) => setField('memberRole', event.target.value)}
+              >
+                <option value=''>{labels.selectOption}</option>
+                <option value='representative'>{labels.representative}</option>
+                <option value='additional'>{labels.additionalMember}</option>
+              </select>
+            </label>
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
               {memberFields.map((field) => (
                 <FieldInput
@@ -323,20 +342,22 @@ export function RegistrationEdit({ registration, open, onClose, onSaved }: Regis
             </h3>
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
               <label className='block'>
-                <span className='mb-1 block text-xs font-medium text-muted-foreground'>Payment method</span>
+                <span className='mb-1 block text-xs font-medium text-muted-foreground'>{labels.paymentMethodLabel}</span>
                 <select
                   className={inputClass}
                   value={values.paymentMethod ?? ''}
                   onChange={(event) => setField('paymentMethod', event.target.value)}
                 >
-                  <option value=''>Select an option</option>
+                  <option value=''>{labels.selectOption}</option>
                   <option value='bkash'>bKash</option>
                   <option value='nagad'>Nagad</option>
                   <option value='dbbl'>DBBL / Nexus</option>
                 </select>
               </label>
               <label className='block'>
-                <span className='mb-1 block text-xs font-medium text-muted-foreground'>Transaction ID</span>
+                <span className='mb-1 block text-xs font-medium text-muted-foreground'>
+                  {isBank ? labels.accountHolderNameLabel : labels.transactionIdLabel}
+                </span>
                 <input
                   className={inputClass}
                   value={values.transactionId ?? ''}
@@ -344,7 +365,9 @@ export function RegistrationEdit({ registration, open, onClose, onSaved }: Regis
                 />
               </label>
               <label className='block'>
-                <span className='mb-1 block text-xs font-medium text-muted-foreground'>Sender number</span>
+                <span className='mb-1 block text-xs font-medium text-muted-foreground'>
+                  {isBank ? labels.accountNumberLabel : labels.senderNumberLabel}
+                </span>
                 <input
                   className={inputClass}
                   value={values.senderNumber ?? ''}

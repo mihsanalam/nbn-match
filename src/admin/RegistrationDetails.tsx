@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import {
   registrationSections,
+  registrationLabels,
   memberFields,
   siblingFields,
   getRegistrationFieldLabel,
@@ -204,6 +205,16 @@ function OverflowMenu({
 }
 
 // ─── field / section renderers ────────────────────────────────────────────────
+function renderRow(key: string, label: string, value: unknown): JSX.Element | null {
+  if (value === undefined || value === null || value === '') return null;
+  return (
+    <div key={key} className='grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-4 rounded-lg border border-border/50 bg-muted/20 px-3 py-2'>
+      <span className='text-xs font-semibold text-muted-foreground'>{label}</span>
+      <span className='break-words text-sm text-foreground'>{String(value)}</span>
+    </div>
+  );
+}
+
 function renderField(language: Language, name: string, value: unknown): JSX.Element | null {
   if (value === undefined || value === null || value === '') return null;
   const label = getRegistrationFieldLabel(name, language);
@@ -211,13 +222,14 @@ function renderField(language: Language, name: string, value: unknown): JSX.Elem
     typeof value === 'string' && ['yes','no','discuss'].includes(value)
       ? getRegistrationValueLabel(name, value, language)
       : String(value);
-  return (
-    <div key={name} className='grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-4 rounded-lg border border-border/50 bg-muted/20 px-3 py-2'>
-      <span className='text-xs font-semibold text-muted-foreground'>{label}</span>
-      <span className='break-words text-sm text-foreground'>{display}</span>
-    </div>
-  );
+  return renderRow(name, label, display);
 }
+
+const paymentMethodNames: Record<string, string> = {
+  bkash: 'bKash',
+  nagad: 'Nagad',
+  dbbl: 'DBBL / Nexus',
+};
 
 function renderSection(
   language: Language,
@@ -263,6 +275,14 @@ export function RegistrationDetails({
   if (!open) return null;
 
   const fd = (registration.form_data ?? {}) as Record<string, unknown>;
+  const labels = registrationLabels[language];
+  const participantName =
+    (typeof fd.fullName === 'string' && fd.fullName) ||
+    (typeof fd.memberName === 'string' && fd.memberName) ||
+    registration.participant_name;
+  const paymentMethod = typeof fd.paymentMethod === 'string' ? fd.paymentMethod : '';
+  const isBank = paymentMethod === 'dbbl';
+  const memberRole = typeof fd.memberRole === 'string' ? fd.memberRole : '';
 
   return (
     <div className='fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4'>
@@ -275,6 +295,9 @@ export function RegistrationDetails({
         <div className='flex items-start justify-between gap-4 border-b border-border px-4 py-3 sm:px-6 sm:py-4'>
           <div>
             <h2 className='text-base font-bold text-foreground'>Registration Details</h2>
+            {participantName && (
+              <p className='mt-0.5 text-sm font-semibold text-foreground'>{participantName}</p>
+            )}
             <div className='mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
               <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[registration.status]}`}>
                 {registration.status}
@@ -305,10 +328,24 @@ export function RegistrationDetails({
           {renderSection(language, 'Preferences & lifestyle', registrationSections[2]?.fields ?? [], fd)}
           {renderSection(language, 'About yourself',          registrationSections[3]?.fields ?? [], fd)}
           {renderSection(language, 'Member details',          memberFields, fd)}
+          {renderRow(
+            'memberRole',
+            labels.registeringAs,
+            memberRole === 'additional'
+              ? labels.additionalMember
+              : memberRole === 'representative'
+              ? labels.representative
+              : '',
+          )}
+          {renderRow(
+            'memberName',
+            language === 'bn' ? 'সদস্যের নাম' : 'Member name',
+            fd.memberName,
+          )}
 
           {/* siblings */}
           {(() => {
-            const siblings = (fd.siblings as unknown[]) ?? [];
+            const siblings = Array.isArray(fd.siblings) ? (fd.siblings as unknown[]) : [];
             if (!siblings.length) return null;
             return (
               <div>
@@ -335,9 +372,17 @@ export function RegistrationDetails({
               Payment
             </h3>
             <div className='space-y-1.5'>
-              {renderField(language, 'paymentMethod', fd.paymentMethod)}
-              {renderField(language, 'transactionId', fd.transactionId)}
-              {renderField(language, 'senderNumber',  fd.senderNumber)}
+              {renderRow('paymentMethod', labels.paymentMethodLabel, paymentMethodNames[paymentMethod] ?? paymentMethod)}
+              {renderRow(
+                'transactionId',
+                isBank ? labels.accountHolderNameLabel : labels.transactionIdLabel,
+                fd.transactionId ?? registration.transaction_id,
+              )}
+              {renderRow(
+                'senderNumber',
+                isBank ? labels.accountNumberLabel : labels.senderNumberLabel,
+                fd.senderNumber,
+              )}
             </div>
           </div>
 
