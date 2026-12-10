@@ -147,12 +147,16 @@ function FilePicker({
   onChange,
   onRemove,
   language,
+  error,
+  hint,
 }: {
   label: string;
   file: File | null;
   onChange: (file: File | null) => void;
   onRemove: () => void;
   language: Language;
+  error?: string;
+  hint?: string;
 }) {
   const text = registrationLabels[language];
   return (
@@ -161,6 +165,7 @@ function FilePicker({
         <FileText size={18} color="#9b3157" />
         <strong style={{ color: '#5d3446' }}>{label}</strong>
       </div>
+      {hint && <p style={{ margin: '0 0 8px', fontSize: '0.8rem', color: '#75616a', lineHeight: 1.45 }}>{hint}</p>}
       {file ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {file.type.startsWith('image/') ? <LocalPreview file={file} /> : <FileText size={18} />}
@@ -198,6 +203,7 @@ function FilePicker({
           />
         </label>
       )}
+      {error && <span className="field-error" role="alert" style={{ display: 'block', marginTop: 6 }}>{error}</span>}
     </div>
   );
 }
@@ -251,7 +257,6 @@ function RegistrationForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'error' | 'success' } | null>(null);
   const section = registrationSections[step];
-  const memberMode = memberRole !== null;
   const additionalFeeApplies = memberRole === 'additional';
   const isBank = paymentMethod === 'dbbl';
   const hasDiscount = !!selectedEvent && selectedEvent.price > 0 && selectedEvent.discount_price > 0 && selectedEvent.discount_price < selectedEvent.price;
@@ -454,8 +459,8 @@ function RegistrationForm() {
     if (!senderNumber.trim()) paymentErrors.senderNumber = text.senderNumberError;
     if (!consent) paymentErrors.consent = text.consentError;
     if (!photoFile) paymentErrors.photoRequired = text.requiredError;
-    // ID card is mandatory only when registering for an additional family member
-    if (memberMode && !idCardFile) paymentErrors.idCardRequired = text.requiredError;
+    // ID card is mandatory only for an additional family member; optional for a representative
+    if (additionalFeeApplies && !idCardFile) paymentErrors.idCardRequired = text.requiredError;
     if (!accompanyingNidFile) paymentErrors.accompanyingNidRequired = text.requiredError;
     if (Object.keys(paymentErrors).length > 0) {
       setErrors(old => ({ ...old, ...paymentErrors }));
@@ -467,7 +472,7 @@ function RegistrationForm() {
 
     try {
       const photoPath = await uploadDocument(photoFile!);
-      const idCardPath = await uploadDocument(idCardFile!);
+      const idCardPath = idCardFile ? await uploadDocument(idCardFile) : null;
       const accompanyingNidPath = await uploadDocument(accompanyingNidFile!);
 
       const input: RegistrationInput = {
@@ -939,23 +944,37 @@ function RegistrationForm() {
                 <FilePicker
                   label={text.photoLabel}
                   file={photoFile}
-                  onChange={setPhotoFile}
+                  onChange={f => {
+                    setPhotoFile(f);
+                    if (f) setErrors(old => { const next = { ...old }; delete next.photoRequired; return next; });
+                  }}
                   onRemove={() => setPhotoFile(null)}
                   language={language}
+                  error={errors.photoRequired}
                 />
                 <FilePicker
                   label={memberRole === 'additional' ? text.additionalMemberIdCardLabel : memberRole === 'representative' ? text.representativeIdCardLabel : text.idCardLabel}
                   file={idCardFile}
-                  onChange={setIdCardFile}
+                  onChange={f => {
+                    setIdCardFile(f);
+                    if (f) setErrors(old => { const next = { ...old }; delete next.idCardRequired; return next; });
+                  }}
                   onRemove={() => setIdCardFile(null)}
                   language={language}
+                  hint={text.nidBothSidesHint}
+                  error={errors.idCardRequired}
                 />
                 <FilePicker
                   label={text.accompanyingNidLabel}
                   file={accompanyingNidFile}
-                  onChange={setAccompanyingNidFile}
+                  onChange={f => {
+                    setAccompanyingNidFile(f);
+                    if (f) setErrors(old => { const next = { ...old }; delete next.accompanyingNidRequired; return next; });
+                  }}
                   onRemove={() => setAccompanyingNidFile(null)}
                   language={language}
+                  hint={text.nidBothSidesHint}
+                  error={errors.accompanyingNidRequired}
                 />
               </div>
 
