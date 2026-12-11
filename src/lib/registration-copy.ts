@@ -285,7 +285,7 @@ export const requiredByStep: Record<number, string[]> = {
 /**
  * C5 — fields that stay optional on full submit. Client exceptions:
  * (A) the whole Add Member section, (B) the additional member's ID card,
- * (C) present-address options, and (D) the women-only hijab/niqab question.
+ * and (C) the women-only hijab/niqab question.
  * `healthConditions` is also optional here because it is only rendered when
  * "Committed to Fitness?" is answered "no".
  * Everything else must be submitted.
