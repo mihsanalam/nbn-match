@@ -179,12 +179,12 @@ export const registrationSections: {
       { name: 'surname', label: text('ডাকনাম', 'Nick Name') },
       { name: 'gender', label: text('লিঙ্গ', 'Gender'), type: 'select', required: true, options: [selectPrompt, option('man', 'পুরুষ', 'Man'), option('woman', 'নারী', 'Woman')] },
       { name: 'birthDate', label: text('জন্মতারিখ', 'Date of birth'), type: 'date', required: true },
-      { name: 'bloodGroup', label: text('রক্তের গ্রুপ', 'Blood group'), type: 'select', options: [option('', 'জানা নেই', 'Not known'), ...['A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−'].map((group) => option(group, group, group))] },
+      { name: 'bloodGroup', required: true, label: text('রক্তের গ্রুপ', 'Blood group'), type: 'select', options: [option('not-known', 'জানা নেই', 'Not known'), ...['A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−'].map((group) => option(group, group, group))] },
       { name: 'religion', label: text('ধর্ম', 'Religion'), required: true, placeholder: text('যেমন: ইসলাম(সুন্নী)', 'e.g. Islam(Sunni)') },
       { name: 'nationality', label: text('জাতীয়তা', 'Nationality'), required: true, placeholder: text('যেমন: বাংলাদেশী', 'e.g. Bangladeshi') },
-      { name: 'skinColor', label: text('ত্বকের রঙ', 'Skin Color'), type: 'select', options: [selectPrompt, option('light-fair', 'খুব ফর্সা', 'Very Fair'), option('fair', 'ফর্সা', 'Fair'), option('medium', 'মধ্যম বর্ণ', 'Medium'), option('wheatish', 'গমবর্ণ', 'Wheatish'), option('dark', 'শ্যামলা', 'Dark')] },
-      { name: 'height', label: text('উচ্চতা', 'Height'), inputMode: 'numeric', allowChars: "'\"′″", placeholder: text('যেমন: ৫′৭″', 'e.g. 5\'7"') },
-      { name: 'weight', label: text('ওজন (কেজি)', 'Weight (kg)'), inputMode: 'numeric', allowChars: '.', placeholder: text('যেমন: ৭০', 'e.g. 70') },
+      { name: 'skinColor', required: true, label: text('ত্বকের রঙ', 'Skin Color'), type: 'select', options: [selectPrompt, option('light-fair', 'খুব ফর্সা', 'Very Fair'), option('fair', 'ফর্সা', 'Fair'), option('medium', 'মধ্যম বর্ণ', 'Medium'), option('wheatish', 'গমবর্ণ', 'Wheatish'), option('dark', 'শ্যামলা', 'Dark')] },
+      { name: 'height', required: true, label: text('উচ্চতা', 'Height'), inputMode: 'numeric', allowChars: "'\"′″", placeholder: text('যেমন: ৫′৭″', 'e.g. 5\'7"') },
+      { name: 'weight', required: true, label: text('ওজন (কেজি)', 'Weight (kg)'), inputMode: 'numeric', allowChars: '.', placeholder: text('যেমন: ৭০', 'e.g. 70') },
       { name: 'phone', label: text('মোবাইল নম্বর (WhatsApp)', 'Phone number (WhatsApp)'), type: 'tel', required: true, badge: 'PRIVATE', placeholder: text('যেমন: ০১৭১২৩৪৫৬৭৮৯', 'e.g. +880 1XXXXXXXXX') },
       { name: 'email', label: text('ইমেইল', 'Email'), type: 'email', badge: 'PRIVATE', placeholder: text('আপনার ইমেইল ঠিকানা', 'Your email address') },
       { name: 'country', label: text('দেশ', 'Country'), required: true, placeholder: text('দেশের নাম', 'Country name') },
@@ -277,7 +277,7 @@ export const siblingFields: RegistrationFieldDefinition[] = [
 ];
 
 export const requiredByStep: Record<number, string[]> = {
-  0: ['fullName', 'gender', 'birthDate', 'phone', 'country', 'city', 'district'],
+  0: ['fullName', 'gender', 'birthDate', 'bloodGroup', 'religion', 'nationality', 'skinColor', 'height', 'weight', 'phone', 'country', 'city', 'district', 'permanentVillage', 'permanentThana', 'lastEducationLevel', 'educationInstituteName', 'profession', 'monthlySalary', 'workInstituteName', 'workStationCategory', 'children'],
   3: ['aboutSelf'],
   4: [],
 };
