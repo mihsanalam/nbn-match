@@ -300,6 +300,7 @@ export const optionalAtSubmit = [
   'presentHouseRoad',
   'presentThana',
   'presentDivision',
+  'presentDistrict',
   'healthConditions',
 ] as const;
 
