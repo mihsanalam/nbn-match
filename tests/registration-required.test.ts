@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import {
   memberFields,
+  normalizeDivisions,
   optionalAtSubmit,
   registrationSections,
   requiredByStep,
@@ -13,47 +14,31 @@ const sectionFields = registrationSections.flatMap((section) =>
   section.fields.map((field) => field.name),
 );
 
-test('C5: present-address options are optional, permanent address stays required', () => {
-  for (const name of ['presentHouseRoad', 'presentThana', 'presentDivision', 'presentDistrict']) {
-    assert.ok(optional.has(name), `${name} should be optional`);
+test('personal and permanent address fields are required at submit', () => {
+  for (const name of [
+    'presentHouseRoad',
+    'presentThana',
+    'presentDivision',
+    'presentDistrict',
+    'permanentVillage',
+    'permanentThana',
+  ]) {
+    assert.equal(optional.has(name), false, `${name} should be required`);
     assert.ok(sectionFields.includes(name), `${name} should exist`);
-  }
-  for (const name of ['permanentVillage', 'permanentThana']) {
-    assert.equal(optional.has(name), false, `${name} should stay required`);
   }
 });
 
-test('personal & contact step blocks incomplete core profile data', () => {
+test('every personal & contact field blocks step 0', () => {
   const required = new Set(requiredByStep[0]);
-  for (const name of [
-    'fullName',
-    'gender',
-    'birthDate',
-    'bloodGroup',
-    'religion',
-    'nationality',
-    'skinColor',
-    'height',
-    'weight',
-    'phone',
-    'country',
-    'city',
-    'district',
-    'permanentVillage',
-    'permanentThana',
-    'lastEducationLevel',
-    'educationInstituteName',
-    'profession',
-    'monthlySalary',
-    'workInstituteName',
-    'workStationCategory',
-    'children',
-  ]) {
-    assert.ok(required.has(name), `${name} should block step 0`);
+  for (const field of registrationSections[0].fields) {
+    assert.ok(required.has(field.name), `${field.name} should block step 0`);
+    assert.ok(field.required, `${field.name} should show the required marker`);
   }
-  for (const name of ['surname', 'email', 'presentDivision', 'presentDistrict', 'presentHouseRoad', 'presentThana']) {
-    assert.equal(required.has(name), false, `${name} should remain optional on step 0`);
-  }
+});
+
+test('event area aliases like CTG map to the home division option', () => {
+  assert.deepEqual(normalizeDivisions('CTG'), ['chattogram']);
+  assert.deepEqual(normalizeDivisions('Dhaka, Chattogram'), ['dhaka', 'chattogram']);
 });
 
 test('C5: Add Member section and ID card stay optional/conditional', () => {

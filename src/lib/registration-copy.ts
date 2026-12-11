@@ -277,7 +277,7 @@ export const siblingFields: RegistrationFieldDefinition[] = [
 ];
 
 export const requiredByStep: Record<number, string[]> = {
-  0: ['fullName', 'gender', 'birthDate', 'bloodGroup', 'religion', 'nationality', 'skinColor', 'height', 'weight', 'phone', 'country', 'city', 'district', 'permanentVillage', 'permanentThana', 'lastEducationLevel', 'educationInstituteName', 'profession', 'monthlySalary', 'workInstituteName', 'workStationCategory', 'children'],
+  0: ['fullName', 'surname', 'gender', 'birthDate', 'bloodGroup', 'religion', 'nationality', 'skinColor', 'height', 'weight', 'phone', 'email', 'country', 'city', 'district', 'presentDivision', 'presentDistrict', 'presentHouseRoad', 'presentThana', 'permanentVillage', 'permanentThana', 'lastEducationLevel', 'educationInstituteName', 'profession', 'monthlySalary', 'workInstituteName', 'workStationCategory', 'maritalStatus', 'children'],
   3: ['aboutSelf'],
   4: [],
 };
@@ -297,10 +297,6 @@ export const optionalAtSubmit = [
   'memberAddress',
   'memberPhone',
   'memberEmail',
-  'presentHouseRoad',
-  'presentThana',
-  'presentDivision',
-  'presentDistrict',
   'healthConditions',
 ] as const;
 
