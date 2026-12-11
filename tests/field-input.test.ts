@@ -47,7 +47,7 @@ test('B3: height/weight stay together before children; marital status lives in f
   const weight = order.indexOf('weight');
   const children = order.indexOf('children');
   const marital = order.indexOf('maritalStatus');
-  assert.ok(height < weight && weight < children && children < marital);
+  assert.ok(height < weight && weight < marital && marital < children);
 });
 
 test('B3: location address fields come before professional info', () => {

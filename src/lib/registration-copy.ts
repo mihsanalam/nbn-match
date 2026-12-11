@@ -202,6 +202,7 @@ export const registrationSections: {
       { name: 'monthlySalary', required: true, label: text('মাসিক আয়', 'Monthly Salary / Income'), inputMode: 'numeric', allowChars: ',.', badge: 'PRIVATE', placeholder: text('যেমন: ৫০,০০০', 'e.g. 50,000') },
       { name: 'workInstituteName', required: true, label: text('কর্ম প্রতিষ্ঠান', 'Work Institute Name'), badge: 'PRIVATE', placeholder: text('যেমন: গুগল বা ফ্রিল্যান্স', 'e.g. Google or Freelance') },
       { name: 'workStationCategory', required: true, label: text('কামের স্টেশন ক্যাটাগরি', 'Work Station Category'), placeholder: text('যেমন: হাসপাতাল, ব্যাংক', 'e.g. Hospital, Bank') },
+      { name: 'maritalStatus', required: true, label: text('বিবাহের অবস্থান', 'Marital Status'), type: 'select', options: [selectPrompt, option('never-married', 'কখনো বিয়ে করেননি', 'Never Married'), option('married', 'বিবাহিত', 'Married'), option('divorced', 'বিচ্ছেদ', 'Divorced'), option('widowed', 'বিধবা / বিধুর', 'Widowed')] },
       { name: 'children', required: true, label: text('সন্তান', 'Children'), type: 'select', options: [selectPrompt, option('none', 'কোনো নেই', 'None'), option('one', '১ জন', '1'), option('two', '২ জন', '2'), option('three', '৩ জন', '3'), option('four-plus', '৪ বা তার বেশি', '4+')] },
     ],
   },
@@ -219,7 +220,6 @@ export const registrationSections: {
       { name: 'guardianName', label: text('অভিভাবকের নাম', "Guardian's Name"), badge: 'PRIVATE', placeholder: text('অভিভাবকের পুরো নাম লিখুন', "Enter guardian's full name") },
       { name: 'guardianRelation', label: text('অভিভাবকের সাথে সম্পর্ক', 'Relationship to Guardian'), badge: 'PRIVATE', type: 'select', options: [selectPrompt, option('father', 'পিতা', 'Father'), option('mother', 'মাতা', 'Mother'), option('brother', 'ভাই', 'Brother'), option('sister', 'বোন', 'Sister'), option('other', 'অন্যান্য', 'Other')] },
       { name: 'guardianPhone', label: text('অভিভাবকের WhatsApp নম্বর', "Guardian's WhatsApp Number"), badge: 'PRIVATE', type: 'tel', placeholder: text('যেমন: ০১৭১২৩৪৫৬৭৮৯', 'e.g. +880 1XXXXXXXXX') },
-      { name: 'maritalStatus', label: text('বিবাহের অবস্থান', 'Marital Status'), type: 'select', options: [selectPrompt, option('never-married', 'কখনো বিয়ে করেননি', 'Never Married'), option('married', 'বিবাহিত', 'Married'), option('divorced', 'বিচ্ছেদ', 'Divorced'), option('widowed', 'বিধবা / বিধুর', 'Widowed')] },
     ],
   },
   {
