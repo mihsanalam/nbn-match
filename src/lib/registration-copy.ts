@@ -41,7 +41,7 @@ export const divisionOptions = [
 // names/aliases (English or Bangla) to the option value used by `city`.
 const divisionAliases: Record<string, string> = {
   dhaka: 'dhaka', 'ঢাকা': 'dhaka',
-  chattogram: 'chattogram', chittagong: 'chattogram', 'চট্টগ্রাম': 'chattogram',
+  chattogram: 'chattogram', chittagong: 'chattogram', ctg: 'chattogram', 'চট্টগ্রাম': 'chattogram',
   rajshahi: 'rajshahi', 'রাজশাহী': 'rajshahi',
   khulna: 'khulna', 'খুলনা': 'khulna',
   barishal: 'barishal', barisal: 'barishal', 'বরিশাল': 'barishal',
