@@ -352,6 +352,9 @@ function RegistrationForm() {
       for (const section of registrationSections) {
         for (const field of section.fields) {
           if (OPTIONAL_AT_SUBMIT.has(field.name)) continue;
+          // This field is only rendered when the answer is "yes"; requiring it
+          // unconditionally would block submit while leaving it unfillable.
+          if (field.name === 'overseasCountry' && values.videoCallOverseas !== 'yes') continue;
           const val = values[field.name];
           if (!val?.trim()) setFieldError(field.name, text.requiredError);
         }
