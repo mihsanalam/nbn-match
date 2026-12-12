@@ -54,3 +54,15 @@ test('C5: core identity fields remain required', () => {
     assert.equal(optional.has(name), false, `${name} should stay required`);
   }
 });
+
+test('family and preference fields show required markers when required at submit', () => {
+  for (const section of registrationSections.slice(1, 3)) {
+    for (const field of section.fields) {
+      if (optional.has(field.name)) {
+        assert.equal(field.required, undefined, `${field.name} should stay unmarked`);
+      } else {
+        assert.equal(field.required, true, `${field.name} should show the required marker`);
+      }
+    }
+  }
+});
